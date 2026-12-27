@@ -320,6 +320,7 @@ $('start').onclick = () => { if (ready) play(); };
 $('howto').onclick = () => { $('title').hidden = true; $('help').hidden = false; $('help').scrollTop = 0; body.dataset.view = 'help'; };
 $('daily').onclick = () => { if (ready) { audio.start(); startSolo(); } };
 $('soloHome').onclick = toTitle;
+// 資料室は、文章の確認が済むまで隠している（戻し方は README）
 $('lib').onclick = async () => {
   const { ARCHIVE } = await import('./archive.js'), [note, ...items] = ARCHIVE[lang];
   $('libNote').textContent = note;
