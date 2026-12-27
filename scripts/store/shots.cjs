@@ -10,7 +10,7 @@ const TEXT = { ja: ['ja-JP', '炭鉱の巻揚機', '見えないカゴを、針�
     const dir = path.join(OUT, code, 'screenshots'); fs.mkdirSync(dir, { recursive: true });
     const open = async (o, days) => {
       const p = await (await b.newContext({ ...o, locale: code })).newPage();
-      await p.addInitScript(d => { localStorage.setItem('makiage.taught', '1'); localStorage.setItem('makiage.lite', '0'); if (d) localStorage.setItem('makiage.days', d); }, days);
+      await p.addInitScript(d => { localStorage.setItem('makiage.taught', '3'); localStorage.setItem('makiage.intro', '1'); localStorage.setItem('makiage.lite', '0'); if (d) localStorage.setItem('makiage.days', d); }, days);
       await p.goto(URL + lang); await p.waitForSelector('#start:not(:disabled)'); return p;
     };
     const p = await open({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });

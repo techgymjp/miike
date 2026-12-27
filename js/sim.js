@@ -81,6 +81,21 @@ export class Sim {
   }
 }
 
+// ブレーキをかけ始める目安。全速力で来て下いっぱいに倒した時、いちばん重い組み合わせと、いちばん軽い組み合わせが止まるまでの距離
+export function brakeBand(goal) {
+  return [[T.capacity, 2, .4], [2, T.capacity, 0]].map(([down, up, late]) => { // late: 見てから倒すまでの秒数の分、帯を手前へ広げる
+    let lo = 0, hi = goal; // どこで倒せば終点で止まるかを、半分ずつ絞る
+    for (let i = 0; i < 12; i++) {
+      const at = (lo + hi) / 2, s = new Sim(); s.reset(1, down, up, goal); s.goal = Infinity; s.lever = 1;
+      while (s.s < at) s.step(1 / 60);
+      for (let i = 0; i < late * 60; i++) s.step(1 / 60);
+      s.lever = -1; while (s.v > 0) s.step(1 / 60);
+      if (s.s < goal) lo = at; else hi = at;
+    }
+    return goal - lo;
+  });
+}
+
 export function band(gap) {
   const g = Math.abs(gap);
   return g <= T.gapPerfect ? 1 : g <= T.gapStep ? 2 : g <= T.gapMax ? 3 : 0;

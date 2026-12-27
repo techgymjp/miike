@@ -43,3 +43,12 @@ for (let i = 0; i < 400; i++) { const d = today(Date.UTC(2027, 0, 1 + i)), r = d
 assert(seen.size > 390);
 for (const k in LANGS) { if (ARCHIVE) assert.equal(ARCHIVE[k]?.length, 9, k); assert(dict(k).post2.includes('{d}') && dict(k).post2.includes('{m}') && dict(k).post2.includes('{g}') && dict(k).stopAt.includes('{m}'), k); }
 console.log('OK 段階4', today(), dailyRide(today()));
+// 7. ブレーキの帯：入ったのを見て0.35秒後に倒せば、どの人数でも行きすぎない。帯の終わりまでには、軽い組み合わせも届く
+import { brakeBand } from '../js/sim.js';
+for (const goal of [130, 159, 200, 254, 264]) for (let d = 2; d <= 25; d++) for (let u = 2; u <= 25; u++) {
+  const [far, near] = brakeBand.seen?.[goal] ?? ((brakeBand.seen ??= {})[goal] = brakeBand(goal)); assert(far > near && near > 0);
+  const s = new Sim(); s.reset(1, d, u, goal); let t = 0;
+  while (!s.stopped) { if (s.s >= goal - far) t += 1 / 60; s.lever = t > .35 ? -1 : 1; s.update(1 / 60); }
+  assert(!s.safety && s.s <= goal + T.gapMax, `${goal} ${d} ${u} ${s.s}`);
+}
+console.log('OK ブレーキの帯', brakeBand(264).map(x => x.toFixed(0)));

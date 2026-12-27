@@ -1,6 +1,6 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { TUNING as T } from './tuning.js';
-import { Sim, band } from './sim.js';
+import { Sim, band, brakeBand } from './sim.js';
 import { audio } from './audio.js';
 import { buildRoom } from './room.js';
 import { buildLanding } from './landing.js';
@@ -15,6 +15,8 @@ import { Ads } from './ads.js';
 const $ = id => document.getElementById(id), body = document.body;
 const store = { get(k) { try { return localStorage.getItem('makiage.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('makiage.' + k, v); } catch {} } };
 const params = new URLSearchParams(location.search);
+
+$('howHere').append(document.querySelector('#intro .how').cloneNode(true)); // 遊び方のはじめにも、同じ絵と手順を出す
 
 // ---- 言語 ----
 let t, lang;
@@ -197,13 +199,21 @@ const timeLine = s => s > 0 ? `⏱ ${secs(s)}\n` : '';
 // ---- 分かるようにする：最初の1回の手ほどきと、結果のひとこと ----
 let firstStop = null, brakeAt = null, called = false, tip = ''; // firstStop: 1回目に止まった所から終点まで（m、行きすぎは負）
 const cue = way => { way ? L.dataset.cue = way : delete L.dataset.cue; };
-const novice = () => !store.get('taught');
+const count = k => parseInt(store.get(k)) || 0;
+const novice = () => count('taught') < 3;              // はじめの3回は、倒す瞬間も教える
+const learning = () => novice() || count('opened') < 3; // 1回で扉が開くのを3度できるまで、やることを出し続ける
+const learned = () => { store.set('taught', count('taught') + 1); if (!fixed) store.set('opened', count('opened') + 1); };
 // 今すぐ下いっぱいに倒したら、どこで止まるか。手ほどきの合図にだけ使い、画面には出さない
 function stopIfBraked() { const g = Object.assign(new Sim(), sim); g.lever = -1; for (let i = 0; i < 2400 && g.v > 0; i++) g.step(1 / 240); return g.s; }
 function guide() {
+  if (!novice()) { // 目安の帯だけを伝える
+    if (!sim.moved) say(t.cUp); else if (lever < -T.deadZone) called = true;
+    if (sim.moved) called ? say() : say(tip && sim.s < sim.goal * .3 ? tip : t.cHold);
+    return;
+  }
   if (!called && sim.moved && stopIfBraked() + sim.v * .4 >= sim.goal) { called = true; try { navigator.vibrate?.(60); } catch {} }
   if (called) { sim.v > 3 ? say(t.cNow, true) : say(); cue(sim.v > 3 && lever > -.5 ? 'dn' : ''); }
-  else { const push = lever < .5; say(push ? t.cUp : t.cHold); cue(push ? 'up' : ''); }
+  else { const push = lever < .5; say(push ? t.cUp : tip && sim.s < sim.goal * .3 ? tip : t.cHold); cue(push ? 'up' : ''); }
 }
 function tipLine() {
   if (firstStop === null) return '';
@@ -239,12 +249,12 @@ function newLoad() {
 function unsplit() { body.classList.remove('split'); $('pUp').style.cssText = $('pDown').style.cssText = ''; panel = 0; laid = -1; }
 
 function begin(w) {
-  way = w; fixed = false; braking = called = false; sim.reset(way, ...load, solo ? solo.goal : T.depth); room.target(way > 0 ? sim.goal : 0, way); room.chalk(brakeAt === null ? null : way > 0 ? sim.goal - brakeAt : brakeAt); body.classList.toggle('solo', !!solo);
+  way = w; fixed = false; braking = called = false; sim.reset(way, ...load, solo ? solo.goal : T.depth); room.target(way > 0 ? sim.goal : 0, way, ...brakeBand(sim.goal)); room.chalk(brakeAt === null ? null : way > 0 ? sim.goal - brakeAt : brakeAt); body.classList.toggle('solo', !!solo);
   unsplit(); $('result').hidden = true; $('cut').style.opacity = 0;
   for (const [id, n, on] of [['pDown', load[0], way > 0], ['pUp', load[1], way < 0]]) { $(id).querySelector('i').textContent = n; $(id).classList.toggle('on', on); }
   $('count').textContent = solo ? `${solo.goal} m` : `${runs + 1}/${RIDES}`;
   tip = !solo && !store.get('days') && plan[runs] === LOADS[runs] ? ['', t.tHeavy, t.tFast, t.tSlow][runs] || '' : '';
-  say(solo ? stopAt() : novice() ? t.cGoal : tip); allowLever(false); audio.pit(false); slotH = 0; go('bell');
+  say(solo ? stopAt() : tip || (learning() ? t.cGoal : '')); allowLever(false); audio.pit(false); slotH = 0; go('bell');
 }
 function next() { if (mode !== 'result' || adBusy || paused) return; closeRedo(); if (++runs >= RIDES) { endDay(); return; } newLoad(); begin(-way); }
 
@@ -265,7 +275,7 @@ function startSolo() {
   begin(1);
 }
 function saveSolo() {
-  store.set('taught', 1);
+  learned();
   const p = past(); p[solo.date] = { mm: Math.round(sim.gap * 1000), fix: solo.fixes, sec: Math.round(took * 10) / 10 };
   for (const d of Object.keys(p).sort().slice(0, -7)) delete p[d];
   store.set('daily', JSON.stringify(p));
@@ -286,6 +296,7 @@ const markDone = () => { $('tick').hidden = !past()[today()]; };
 function morning() {
   room.chalk(null); solo = null; body.classList.remove('solo'); room.target(T.depth, 1);
   audio.pit(false); newDay(); unsplit(); allowLever(false); say(); $('shift').hidden = true; $('result').hidden = true;
+  if (!count('taught')) { newLoad(); begin(1); return; } // 初めての時は、一礼を飛ばしてすぐ運転
   $('count').textContent = ''; body.classList.add('quietly'); $('bow').hidden = false; room.show(0); go('bow');
 }
 // 交代の時間
@@ -311,7 +322,7 @@ function toTitle() {
 function showResult() {
   $('result').hidden = false;
   withTime($('gap'), cm(gap), took); $('say').textContent = t['r' + grade];
-  explain($('result')); store.set('taught', 1);
+  explain($('result')); learned();
   withTime($('best'), cm(best), bestTook); $('clean').textContent = clean;
   $('next').textContent = runs + 1 >= RIDES ? t.off : t.next;
   offerRedo(fixed || grade === 3);
@@ -337,8 +348,9 @@ function update(dt) {
   } else if (mode === 'run') {
     sim.lever = allow ? lever : 0; sim.update(dt);
     if (sim.v > 0) ticking = true;
-    if (novice() && !sim.fixing && !sim.safety) guide();
-    else if (sim.moved && sim.v > .5 && !sim.safety && (sim.fixing || !tip || sim.s > sim.goal * .4)) say();
+    if (learning() && !sim.fixing && !sim.safety) guide();
+    else if (learning() && sim.fixing) cue(lever < T.deadZone && sim.v < .1 ? 'up' : '');
+    else if (sim.moved && sim.v > .5 && !sim.safety && !(sim.fixing && learning()) && (sim.fixing || !tip || sim.s > sim.goal * .4)) say();
     const pull = lever < -T.deadZone && sim.v > .3;
     if (pull && !braking) { audio.play('psh', .55); if (!sim.fixing && sim.v > 8) brakeAt = sim.goal - sim.s; }
     braking = pull;
@@ -357,7 +369,7 @@ function update(dt) {
     if (clock > 2.4) { if (solo) solo.fixes++; begin(way); }
   } else if (mode === 'quiet') {
     if (clock > T.silence) {
-      if (!grade) { fixed = true; if (solo) solo.fixes++; audio.bell(1); sim.beginFix(); say(`${sim.dir * way > 0 ? '↓' : '↑'} ${t.fix}`, true); allowLever(true); go('run'); }
+      if (!grade) { fixed = true; if (solo) solo.fixes++; audio.bell(1); sim.beginFix(); say(learning() ? t.cCreep : `${sim.dir * way > 0 ? '↓' : '↑'} ${t.fix}`, !learning()); allowLever(true); go('run'); }
       else { $('cut').style.opacity = Math.min(1, (clock - T.silence) / .2); if (clock > T.silence + .25) { body.classList.add('split'); if (solo) saveSolo(); const g = sim.goal - sim.s; pit.prepare(load[0], g, grade, cast[0]); if (!solo) top.prepare(load[1], -g, grade, cast[1]); go('door'); } }
     }
   } else if (mode === 'door') {
@@ -415,12 +427,18 @@ function frame(now) {
 }
 
 // ---- 画面の部品 ----
+// 初めての人には、何をするゲームかを絵で見せてから始める
+function introduce(then) {
+  if (store.get('intro')) { then(); return; }
+  $('title').hidden = true; $('intro').hidden = false; body.dataset.view = 'help';
+  $('introGo').onclick = () => { store.set('intro', 1); $('intro').hidden = true; then(); };
+}
 function play() {
   $('title').hidden = true; body.dataset.view = 'play'; morning();
 }
-$('start').onclick = () => { if (ready) { audio.start(); withAd('start', play); } };
+$('start').onclick = () => { if (ready) { audio.start(); withAd('start', () => introduce(play)); } };
 $('howto').onclick = () => { $('title').hidden = true; $('help').hidden = false; $('help').scrollTop = 0; body.dataset.view = 'help'; };
-$('daily').onclick = () => { if (ready) { audio.start(); past()[today()] ? startSolo() : withAd('start', startSolo); } };
+$('daily').onclick = () => { if (ready) { audio.start(); past()[today()] ? startSolo() : withAd('start', () => introduce(startSolo)); } };
 $('soloHome').onclick = goHome;
 // web-only:start
 // 資料室は、文章の確認が済むまで隠している（戻し方は README）
@@ -448,7 +466,8 @@ if (native) {
   // 端末の戻るボタン
   plugin('App')?.addListener('backButton', () => {
     if (adBusy || Ads.showing) return;
-    if (!$('help').hidden) $('back').click();
+    if (!$('intro').hidden) { $('intro').hidden = true; toTitle(); }
+    else if (!$('help').hidden) $('back').click();
     else if (!$('redo').hidden) closeRedo();
     else if (paused) resume();
     else if (RIDING.includes(mode) || mode === 'bow' || (mode === 'result' && !solo)) pause();
