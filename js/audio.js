@@ -1,8 +1,9 @@
 // 音はすべてこのファイルの計算で作る（外部の音素材は使わない）。
 // load() で波形を作り終えてから、遊びを始められるようにする。
+import { composeMusic, MUSIC_SR } from './music.js';
 const SR = 32000;
 const wave = {};
-let ctx, master, motor, motorGain, motorLP, hiss, hissGain, bufs = {}, muted = false;
+let ctx, master, motor, motorGain, motorLP, hiss, hissGain, bufs = {}, muted = false, tune, tuneGain, level = 0, musicOn = true;
 
 const make = (sec, f) => {
   const a = new Float32Array(Math.floor(sec * SR));
@@ -46,13 +47,16 @@ const recipes = {
 };
 
 export const audio = {
+  get musicNow() { return tuneGain ? tuneGain.gain.value : 0; },
   async load(progress) {
     const names = Object.keys(recipes);
     for (let i = 0; i < names.length; i++) {
       wave[names[i]] = recipes[names[i]]();
-      progress((i + 1) / names.length);
+      progress((i + 1) / (names.length + 3));
       await new Promise(r => setTimeout(r));
     }
+    tune = await composeMusic();
+    progress(1);
   },
   // 最初に指が触れた時に呼ぶ（ブラウザの決まり）
   start() {
@@ -68,6 +72,9 @@ export const audio = {
     motor = loop('motor', motorLP);
     hissGain = ctx.createGain(); hissGain.gain.value = 0; hissGain.connect(master); hiss = loop('hiss', hissGain);
     this.pitGain = ctx.createGain(); this.pitGain.gain.value = 0; this.pitGain.connect(master); loop('pit', this.pitGain);
+    bufs.music = ctx.createBuffer(1, tune.length, MUSIC_SR); bufs.music.getChannelData(0).set(tune); tune = null;
+    tuneGain = ctx.createGain(); tuneGain.gain.value = 0; tuneGain.connect(master); loop('music', tuneGain);
+    this.music(level, .8);
     ctx.resume();
   },
   play(name, vol = 1, rate = 1, delay = 0) {
@@ -87,6 +94,9 @@ export const audio = {
     hissGain.gain.setTargetAtTime(moving ? air * .16 : 0, t, .035);
   },
   pit(on) { if (ctx) this.pitGain.gain.setTargetAtTime(on ? .5 : 0, ctx.currentTime, .25); },
+  // BGMの大きさ。sec: 変わる速さ
+  music(v, sec = .6) { level = v; if (ctx) tuneGain.gain.setTargetAtTime(musicOn ? v : 0, ctx.currentTime, sec); },
+  musicSwitch(on) { musicOn = on; this.music(level, .05); },
   mute(m) { muted = m; if (ctx) master.gain.setTargetAtTime(m ? 0 : .9, ctx.currentTime, .02); },
   sleep(on) { if (ctx) on ? ctx.suspend() : ctx.resume(); },
 };

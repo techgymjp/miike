@@ -63,6 +63,18 @@ export function buildRoom() {
     k.box(3.9, .25, .5, '#cbb894', x, y - 1.7, -8.85).box(3.9, .3, .4, '#cbb894', x, y + 1.75, -8.9);
     k.box(.07, 3.3, .1, '#e6d8ba', x - .57, y, -8.88).box(.07, 3.3, .1, '#e6d8ba', x + .57, y, -8.88).box(3.4, .07, .1, '#e6d8ba', x, y + .1, -8.88);
   }
+  // 山の神の棚
+  { const X = -4.3, Y = 4.3, Zz = -8.7;
+    k.box(1.5, .07, .6, '#a97a4a', X, Y, Zz + .1);
+    for (const s of [-1, 1]) k.box(.07, .3, .4, '#7d5433', X + s * .55, Y - .17, Zz);
+    k.box(.56, .5, .3, '#d2ab74', X, Y + .3, Zz).box(.2, .36, .02, '#8a5f3b', X, Y + .24, Zz + .16).box(.02, .36, .03, '#d2ab74', X, Y + .24, Zz + .165);
+    for (const s of [-1, 1]) k.box(.5, .05, .5, '#7d5433', X + s * .19, Y + .66, Zz + .03, 0, 0, -s * .55);
+    k.box(.07, .07, .52, '#5a3b24', X, Y + .8, Zz + .03);
+    k.cyl(.035, .95, '#e3d3a0', X, Y + 1.02, Zz + .2, 0, 0, Math.PI / 2, 8);
+    for (const x of [-.3, 0, .3]) k.box(.05, .14, .01, '#ffffff', X + x, Y + .92, Zz + .22).box(.05, .12, .01, '#ffffff', X + x + .03, Y + .81, Zz + .225);
+    for (const s of [-1, 1]) { k.cyl(.05, .15, '#f2ede0', X + s * .5, Y + .11, Zz + .15); for (let i = 0; i < 6; i++) k.ball(.06, i % 2 ? '#3f7a45' : '#2f6438', X + s * .5 + Math.sin(i * 2.1) * .06, Y + .24 + i * .055, Zz + .15 + Math.cos(i * 2.1) * .04, 1, 1.3, .5); }
+    k.cyl(.05, .04, '#f2ede0', X - .16, Y + .06, Zz + .3).cyl(.05, .04, '#f2ede0', X + .16, Y + .06, Zz + .3);
+  }
   // 深度計の柱
   k.cyl(.17, 1.75, '#3e5145', 0, .875, 1.3, 0, 0, 0, 14, .12).cyl(.42, .14, '#3e5145', 0, .07, 1.3).cyl(.2, .08, brass, 0, 1.67, 1.3);
   // ベル
@@ -123,12 +135,18 @@ export function buildRoom() {
     resize(a) { // 縦長でも深度計の幅が必ず入る
       camera.aspect = a; camera.fov = Math.max(50, 2 * Math.atan(1.03 / a / 5.08) * 180 / Math.PI); camera.updateProjectionMatrix();
     },
+    // 朝の一礼。b: 頭の下がり具合 0〜1、go: 運転台へ向き直る 0〜1
+    bow(b, go) {
+      const m = (a, c) => a + (c - a) * go;
+      camera.position.set(m(-4.3, 0), m(4.75 - b * .45, 2.75), m(-5.1, 6.5));
+      camera.rotation.x = m(-b * .75, 0);
+    },
     show(depth, shake = 0) {
       const a = depth / R;
       drum.rotation.x = a; wheels.forEach(w => { w.rotation.z = a * .8; });
       long.rotation.z = -depth / T.dialTurn * TAU;
       small.rotation.z = -(-140 + depth / T.depth * 280) / 360 * TAU;
-      camera.position.y = 2.75 + shake;
+      camera.position.set(0, 2.75 + shake, 6.5); camera.rotation.x = 0;
     },
   };
 }

@@ -27,6 +27,7 @@
     <p class="plate" id="pUp"><span>↑ <b data-t="up"></b></span><span class="n"><svg viewBox="0 0 16 20"><circle cx="8" cy="5" r="4"/><path d="M1 20v-6q0-4 4-4h6q4 0 4 4v6z"/></svg><i></i></span></p>
     <p class="plate" id="pDown"><span>↓ <b data-t="down"></b></span><span class="n"><svg viewBox="0 0 16 20"><circle cx="8" cy="5" r="4"/><path d="M1 20v-6q0-4 4-4h6q4 0 4 4v6z"/></svg><i></i></span></p>
   </div>
+  <p id="count" dir="ltr"></p>
   <p id="msg" role="status"></p>
 </div>
 
@@ -49,6 +50,7 @@
   <div class="paper">
     <h2 data-t="howto"></h2>
     <p data-t="goal"></p>
+    <p data-t="hDay"></p>
     <ul class="lev"><li data-t="hUp"></li><li data-t="hMid"></li><li data-t="hDown"></li></ul>
     <p class="pc" data-t="hKey"></p>
     <p data-t="hDial"></p>
@@ -56,17 +58,26 @@
     <p data-t="hGap"></p>
     <p data-t="hBell"></p>
     <label><span data-t="sound"></span><input type="checkbox" id="snd"></label>
+    <label><span data-t="music"></span><input type="checkbox" id="mus"></label>
     <label><span data-t="left"></span><input type="checkbox" id="lefty"></label>
     <p class="note" data-t="hNote"></p>
     <button id="back" class="main" data-t="back"></button>
   </div>
 </section>
 
-<section id="result" hidden>
+<button id="bow" hidden data-t="bow"></button>
+
+<section id="result" class="sheet" hidden>
   <p id="gap" dir="ltr"></p>
   <p id="say"></p>
-  <dl><div><dt data-t="best"></dt><dd id="best" dir="ltr"></dd></div><div><dt data-t="clean"></dt><dd id="clean"></dd></div></dl>
+  <dl><div><dt data-t="day"></dt><dd id="best" dir="ltr"></dd></div><div><dt data-t="clean"></dt><dd id="clean"></dd></div></dl>
   <div class="row"><button id="share" class="sub" data-t="share"></button><button id="next" class="main" data-t="next"></button></div>
+</section>
+<section id="shift" class="sheet" hidden>
+  <p id="talk"></p>
+  <p id="talker"></p>
+  <dl><div><dt data-t="day"></dt><dd id="dBest" dir="ltr"></dd></div><div><dt data-t="clean"></dt><dd id="dClean" dir="ltr"></dd></div></dl>
+  <div class="row"><button id="shareDay" class="sub" data-t="share"></button><button id="again" class="main" data-t="again"></button></div>
 </section>
 <p id="toast" role="status" hidden></p>
 <script type="module" src="js/main.js"></script>

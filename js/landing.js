@@ -1,29 +1,9 @@
 // 乗り場（坑底と坑口）：扉・段差・歩いて出る人
 import * as THREE from '../vendor/three.module.min.js';
 import { Kit, brick, lambert } from './kit.js';
+import { buildPerson } from './people.js';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-
-function buildPerson(coat, pants, skin, scarf) {
-  const g = new THREE.Group(), body = new Kit();
-  body.box(.36, .5, .22, coat, 0, 1.1, 0).box(.38, .1, .24, '#3a2c20', 0, .86, 0).box(.2, .08, .2, scarf, 0, 1.37, .01);
-  body.box(.03, .4, .01, '#2a211a', 0, 1.12, .115);
-  body.ball(.115, skin, 0, 1.49, 0, .92, 1.1, .98).ball(.022, skin, 0, 1.47, .115);
-  body.ball(.014, '#1a1410', -.042, 1.505, .105).ball(.014, '#1a1410', .042, 1.505, .105);
-  body.add(new THREE.SphereGeometry(.14, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), '#4b4a42', 0, 1.53, 0).cyl(.165, .02, '#4b4a42', 0, 1.535, .015);
-  body.cyl(.036, .05, '#c9973f', 0, 1.6, .135, Math.PI / 2, 0, 0, 10);
-  g.add(body.mesh());
-  const lamp = new THREE.Mesh(new THREE.CircleGeometry(.032, 12), new THREE.MeshBasicMaterial({ color: '#fff3c4' })); lamp.position.set(0, 1.6, .162); g.add(lamp);
-  const limb = (kit, x, y, z = 0) => { const m = kit.mesh(); m.position.set(x, y, z); return m; };
-  const arm = () => new Kit().box(.1, .5, .11, coat, 0, -.24, 0).ball(.05, skin, 0, -.53, 0);
-  const armL = limb(arm(), -.235, 1.32), armR = limb(arm(), .235, 1.32); g.add(armL, armR);
-  const legs = [-.095, .095].map(x => {
-    const th = limb(new Kit().box(.145, .44, .16, pants, 0, -.2, 0), x, .84);
-    const sh = limb(new Kit().box(.12, .34, .13, '#8a7c62', 0, -.18, 0).box(.125, .1, .25, '#1f1914', 0, -.37, .05), 0, -.42); th.add(sh); g.add(th);
-    return { th, sh };
-  });
-  return { g, armL, armR, legs };
-}
 
 // 奥に立つ人たち。1つの形にまとめ、何人いても1回で描く
 function standing() {
@@ -84,8 +64,9 @@ export function buildLanding(pit) {
   });
 
   const S = '#d9a27c';
-  const people = [['#5c6a72', '#3d4348', S, '#e7dfcd'], ['#7a6a4c', '#4a4132', '#c98f68', '#a8432f'], ['#4e5d4e', '#38403a', S, '#e7dfcd'], ['#6b5560', '#40383f', '#c98f68', '#d8b45a']].map(a => buildPerson(...a));
-  people.forEach(p => scene.add(p.g));
+  const others = [['#5c6a72', '#3d4348', S, '#e7dfcd'], ['#7a6a4c', '#4a4132', '#c98f68', '#a8432f'], ['#4e5d4e', '#38403a', S, '#e7dfcd'], ['#6b5560', '#40383f', '#c98f68', '#d8b45a']].map(a => buildPerson(...a));
+  others.forEach(p => scene.add(p.g));
+  let people = others.slice();
   const START = [[-.42, -.42], [.38, -.5], [0, -.62], [.75, -.72]];
   const crowd = new THREE.InstancedMesh(standing(), lambert, 21); crowd.frustumCulled = false; cage.add(crowd);
   const at = new THREE.Matrix4(), spot = i => [-.76 + (i % 5) * .38 + (Math.floor(i / 5) % 2) * .03, -1.02 - Math.floor(i / 5) * .27];
@@ -108,11 +89,19 @@ export function buildLanding(pit) {
     });
     p.armL.rotation.set(legBase * amp * .8, 0, -.06); p.armR.rotation.set(-legBase * amp * .8, 0, .06);
     if (s.reach > 0) { const A = s.reachR ? p.armR : p.armL; A.rotation.x = -1.25 * s.reach; A.rotation.z *= 1 - s.reach; }
+    // 顔なじみの癖
+    let bow = band === 3 ? lift * .1 : 0;
+    const stretch = p.who === 'goro' && s.t < s.wait ? smooth(0, .4, s.t) * (1 - smooth(s.wait - .3, s.wait, s.t)) : 0;
+    if (stretch) { p.armL.rotation.set(-2.9 * stretch, 0, -.35 * stretch); p.armR.rotation.set(-2.9 * stretch, 0, .35 * stretch); bow = -.1 * stretch; }
+    const wave = p.who === 'hana' && s.move > 0 ? smooth(.25, .5, s.z) : 0;
+    if (wave) p.armR.rotation.set(-2.7 * wave, 0, (.25 + Math.sin(s.t * 11) * .3) * wave);
+    if (p.who === 'tsune') bow += .42 * Math.max(0, 1 - Math.abs(s.z + .05) / .45);
+    if (p.who === 'shige') { bow += .22 * Math.max(0, 1 - Math.abs(s.z + .25) / .35); p.armL.rotation.x = -.8; }
     // 床が変わる所で体の高さも変わる
     const y = gap * (1 - smooth(-.16, .2, s.z));
     p.g.position.set(s.x, y + Math.abs(Math.cos(s.ph)) * .025 * s.move + lift * .05, s.z);
     p.g.rotation.y += (s.face - p.g.rotation.y) * Math.min(1, dt * 7);
-    p.g.rotation.x = band === 3 ? lift * .1 : 0;
+    p.g.rotation.x = bow;
   }
 
   return {
@@ -120,13 +109,21 @@ export function buildLanding(pit) {
     set stepSound(f) { onStep = f; },
     resize(a) { aspect = a; camera.aspect = a; camera.fov = a < .85 ? Math.min(70, 50 * .85 / a) : 50; camera.updateProjectionMatrix(); },
     // n: このカゴの人数。手前の4人が歩き、出るたびに奥の人が続く
-    prepare(n, g, b) {
+    // cast: 顔なじみ（最大3人）。手前に立ち、先に出る
+    prepare(n, g, b, cast = []) {
       gap = g; band = b; cage.position.y = g;
       scene.background = new THREE.Color(pit ? '#0a0807' : '#8fb0bd');
       hemi.color.set(pit ? '#b9a48a' : '#fff4dd'); hemi.groundColor.set(pit ? '#1c1512' : '#8a7a68');
       hemi.intensity = pit ? .75 : 2; sun.intensity = pit ? .45 : 2.2; headlamp.intensity = pit ? 11 : 1.5;
-      st = START.map(([x, z], i) => ({ x: b === 3 && i ? [0, .42, .12, .45][i] : x, z, ph: i * 1.3, move: 0, face: 0, lead: i % 2, reach: 0, reachR: i % 2 === 0, wait: i * (b === 3 ? .85 : .5), pause: b === 3 ? .4 : 0, done: false }));
-      people.forEach((p, i) => { p.g.rotation.y = 0; p.g.visible = true; pose(p, st[i], 0); });
+      st = START.map(([x, z], i) => ({ x: b === 3 && i ? [0, .42, .12, .45][i] : x, z, ph: i * 1.3, t: 0, move: 0, face: 0, lead: i % 2, reach: 0, reachR: i % 2 === 0, wait: i * (b === 3 ? .85 : .5), pause: b === 3 ? .4 : 0, done: false }));
+      others.forEach(p => { p.g.visible = false; });
+      people = others.map((o, i) => cast[i] || o);
+      people.forEach((p, i) => {
+        scene.add(p.g); p.g.rotation.y = 0; p.g.visible = true;
+        if (p.who === 'goro') st[i].wait += .7;
+        if (p.who === 'shige') st[i].pause = Math.max(.45, st[i].pause);
+        pose(p, st[i], 0);
+      });
       people.forEach((p, i) => { if (i >= n) { p.g.visible = false; st[i].out = true; } });
       rest = total = crowd.count = Math.max(0, n - 4);
       for (let i = 0; i < rest; i++) { const [x, z] = spot(total - 1 - i); crowd.setMatrixAt(i, at.makeRotationY(((i * 7) % 5 - 2) * .07).setPosition(x, 0, z)); }
@@ -139,10 +136,11 @@ export function buildLanding(pit) {
       camera.position.lerpVectors(near[0], far[0], pull);
       look.lerpVectors(near[1], far[1], pull); camera.lookAt(look);
       st.forEach((s, i) => {
-        const p = people[i];
+        let p = people[i];
         if (s.out) return;
+        s.t = walk;
         if (walk > 0) {
-          let v = walk > s.wait ? 1.15 : 0;
+          let v = walk > s.wait ? (p.who === 'masa' ? 1.6 : 1.15) : 0;
           const helper = band === 3 && i === 0;
           if (band === 2 && Math.abs(s.z) < .3) v *= .75;
           if (band === 3 && Math.abs(s.z) < .35) v *= .6;
@@ -161,6 +159,7 @@ export function buildLanding(pit) {
           if (Math.floor(s.ph / Math.PI) !== before && s.z < 2.6) onStep();
           if (s.x < -2.6) {
             if (!rest) { s.out = true; p.g.visible = false; return; }
+            if (p !== others[i]) { p.g.visible = false; p = people[i] = others[i]; p.g.visible = true; }
             rest--; crowd.count = rest;                                  // 奥の人が続いて出る
             const [x, z] = spot(total - 1 - rest);
             Object.assign(s, { x, z, face: 0, move: 0, reach: 0, wait: 0, pause: band === 3 ? .4 : 0 }); p.g.rotation.y = 0;
