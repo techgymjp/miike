@@ -414,9 +414,8 @@ function frame(now) {
   if ((mode === 'title' || mode === 'soloDone' || lite) && raw < .028) return;      // タイトルでは描く回数を抑える
   last = now;
   const dt = Math.min(.05, raw);
-  drawLever(dt); update(dt); if (mode === 'result') updateRedo(dt); playMusic();
-  if (mode === 'tea') drawTea(); else if (inLanding()) drawLandings(); else { renderer.clear(); renderer.render(room.scene, room.camera); }
-  // 重い端末では解像度を1段ずつ下げる
+  drawLever(dt); update(dt);
+  // 重い端末では解像度を1段ずつ下げる（描く前に変える。後だと画面が一瞬消える）
   if (mode !== 'title' && mode !== 'soloDone' && raw < .2) {
     spent += raw; if (++frames === 45) {
       slow = spent / frames > (lite ? 1 / 24 : 1 / 45) ? slow + 1 : 0; frames = spent = 0;
@@ -424,6 +423,8 @@ function frame(now) {
       else if (slow >= 2 && !lite && store.get('lite') === null) { lite = true; slow = 0; $('lite').checked = true; } // まだ重ければ、コマ数もそろえる
     }
   }
+  if (mode === 'result') updateRedo(dt); playMusic();
+  if (mode === 'tea') drawTea(); else if (inLanding()) drawLandings(); else { renderer.clear(); renderer.render(room.scene, room.camera); }
 }
 
 // ---- 画面の部品 ----

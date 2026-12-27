@@ -6,8 +6,10 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 // 奥に立つ人たち。1つの形にまとめ、何人いても1回で描く
+let stand;
 function standing() {
-  const { g } = buildPerson('#5f6458', '#403f3a', '#d9a27c', '#d8ccb0'), out = { position: [], normal: [], color: [] };
+  if (stand) return stand;
+  const { g } = buildPerson('#8d8f86', '#403f3a', '#cc9c7c', '#d8ccb0', { low: true }), out = { position: [], normal: [], color: [] };
   g.updateMatrixWorld(true);
   g.traverse(m => {
     if (!m.geometry?.attributes.color) return;
@@ -16,7 +18,7 @@ function standing() {
   });
   const geo = new THREE.BufferGeometry();
   for (const k in out) geo.setAttribute(k, new THREE.Float32BufferAttribute(out[k], 3));
-  return geo;
+  return stand = geo;
 }
 
 export function buildLanding(pit) {
@@ -63,13 +65,16 @@ export function buildLanding(pit) {
     const m = d.mesh(); m.position.set(s * W / 2, H / 2 - .04, .15); scene.add(m); return m;
   });
 
-  const S = '#d9a27c';
-  const others = [['#5c6a72', '#3d4348', S, '#e7dfcd'], ['#7a6a4c', '#4a4132', '#c98f68', '#a8432f'], ['#4e5d4e', '#38403a', S, '#e7dfcd'], ['#6b5560', '#40383f', '#c98f68', '#d8b45a']].map(a => buildPerson(...a));
+  const S = '#d6a888', S2 = '#c4926f', M = { seed: 21, age: .5, beard: .8, jaw: 1.2 };
+  const others = [['#56636b', '#3d4348', S, '#dfd7c5', M], ['#74664c', '#4a4132', S2, '#94463a', { seed: 23, age: .8, beard: .5, nose: 1.15 }], ['#4e5d4e', '#38403a', S, '#dfd7c5', { seed: 27, age: .2, beard: .3, jaw: .95, tall: 1.03 }], ['#61525a', '#40383f', S2, '#c7a659', { seed: 29, age: .4, beard: .9, jaw: 1.4, wide: 1.08, tall: .98 }]].map(a => buildPerson(...a));
   others.forEach(p => scene.add(p.g));
   let people = others.slice();
   const START = [[-.42, -.42], [.38, -.5], [0, -.62], [.75, -.72]];
   const crowd = new THREE.InstancedMesh(standing(), lambert, 21); crowd.frustumCulled = false; cage.add(crowd);
+  const tint = new THREE.Color(); // 服の色と背丈を少しずつ変える
+  for (let i = 0; i < 21; i++) crowd.setColorAt(i, tint.set(['#b7c2cc', '#d8c8a4', '#b4c4b2', '#ccb8c0', '#ffffff'][(i * 3) % 5]));
   const at = new THREE.Matrix4(), spot = i => [-.76 + (i % 5) * .38 + (Math.floor(i / 5) % 2) * .03, -1.02 - Math.floor(i / 5) * .27];
+  const size = new THREE.Vector3();
   let rest = 0, total = 0; // 手前の人ほど後ろの番号にして、手前から順に出す
 
   const camera = new THREE.PerspectiveCamera(50, .5, .05, 40);
@@ -89,14 +94,17 @@ export function buildLanding(pit) {
     });
     p.armL.rotation.set(legBase * amp * .8, 0, -.06); p.armR.rotation.set(-legBase * amp * .8, 0, .06);
     if (s.reach > 0) { const A = s.reachR ? p.armR : p.armL; A.rotation.x = -1.25 * s.reach; A.rotation.z *= 1 - s.reach; }
+    const bend = -.22 - s.move * .3; p.armL.fore.rotation.x = p.armR.fore.rotation.x = bend;
+    if (s.reach > 0) (s.reachR ? p.armR : p.armL).fore.rotation.x = bend * (1 - s.reach * .7);
+    p.head.rotation.set(s.move * .04, Math.sin(s.t * .9 + s.ph * .12) * .1, 0); // 顔を少し動かす
     // 顔なじみの癖
     let bow = band === 3 ? lift * .1 : 0;
     const stretch = p.who === 'goro' && s.t < s.wait ? smooth(0, .4, s.t) * (1 - smooth(s.wait - .3, s.wait, s.t)) : 0;
-    if (stretch) { p.armL.rotation.set(-2.9 * stretch, 0, -.35 * stretch); p.armR.rotation.set(-2.9 * stretch, 0, .35 * stretch); bow = -.1 * stretch; }
+    if (stretch) { p.armL.rotation.set(-2.9 * stretch, 0, -.35 * stretch); p.armR.rotation.set(-2.9 * stretch, 0, .35 * stretch); p.armL.fore.rotation.x = p.armR.fore.rotation.x = -.5 * stretch; p.head.rotation.x = -.25 * stretch; bow = -.1 * stretch; }
     const wave = p.who === 'hana' && s.move > 0 ? smooth(.25, .5, s.z) : 0;
     if (wave) p.armR.rotation.set(-2.7 * wave, 0, (.25 + Math.sin(s.t * 11) * .3) * wave);
     if (p.who === 'tsune') bow += .42 * Math.max(0, 1 - Math.abs(s.z + .05) / .45);
-    if (p.who === 'shige') { bow += .22 * Math.max(0, 1 - Math.abs(s.z + .25) / .35); p.armL.rotation.x = -.8; }
+    if (p.who === 'shige') { bow += .22 * Math.max(0, 1 - Math.abs(s.z + .25) / .35); p.armL.rotation.x = -.45; p.armL.fore.rotation.x = -.75; p.head.rotation.x = .22; }
     // 床が変わる所で体の高さも変わる
     const y = gap * (1 - smooth(-.16, .2, s.z));
     p.g.position.set(s.x, y + Math.abs(Math.cos(s.ph)) * .025 * s.move + lift * .05, s.z);
@@ -126,7 +134,7 @@ export function buildLanding(pit) {
       });
       people.forEach((p, i) => { if (i >= n) { p.g.visible = false; st[i].out = true; } });
       rest = total = crowd.count = Math.max(0, n - 4);
-      for (let i = 0; i < rest; i++) { const [x, z] = spot(total - 1 - i); crowd.setMatrixAt(i, at.makeRotationY(((i * 7) % 5 - 2) * .07).setPosition(x, 0, z)); }
+      for (let i = 0; i < rest; i++) { const [x, z] = spot(total - 1 - i); crowd.setMatrixAt(i, at.makeRotationY(((i * 7) % 5 - 2) * .07).scale(size.setScalar(.95 + (i * 5 % 7) * .015)).setPosition(x, 0, z)); }
       crowd.instanceMatrix.needsUpdate = true;
       this.update(0, 0, 0, 0);
     },

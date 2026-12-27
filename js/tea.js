@@ -42,13 +42,14 @@ export function buildTea() {
         p.legs.forEach(l => { l.th.rotation.x = -1.42; l.sh.rotation.x = 1.42; });
         // ときどき湯呑みを口もとへ
         const c = (t * .24 + i * .37) % 1, up = talk ? 0 : Math.max(0, Math.sin(Math.min(1, c * 2.2) * Math.PI));
-        p.armR.rotation.set(-1.0 - up * .95, 0, 0); p.armR.scale.y = .72 - up * .1; p.armR.rotation.y = 0; p.armR.rotation.z = -.42;
-        p.armL.rotation.set(-.75, 0, .3); p.armL.scale.y = .8;
+        p.armR.rotation.set(-.42 - up * .5, 0, -.1); p.armR.fore.rotation.set(-1.15 - up * .95, 0, -.5);
+        p.armL.rotation.set(-.3, 0, .02); p.armL.fore.rotation.set(-.85, 0, .25);
+        p.head.rotation.set(up * -.08 + (talk ? Math.sin(t * 5) * .03 : 0), Math.sin(t * .5 + i * 2) * .14, 0); p.g.shadow.visible = false;
         p.g.updateMatrixWorld(true);
-        cups[i].position.set(0, -.56, .04).applyMatrix4(p.armR.matrixWorld); cups[i].position.y += .02; cups[i].rotation.x = -up * .5;
+        cups[i].position.set(-.035, -.34, .02).applyMatrix4(p.armR.fore.matrixWorld); cups[i].position.y += .02; cups[i].rotation.x = -up * .5;
       });
     },
-    // 次の日のために、腕の長さを戻す
-    leave() { cast.forEach(p => { p.armL.scale.y = p.armR.scale.y = 1; p.g.rotation.set(0, 0, 0); }); },
+    // 次の日のために、姿勢を戻す
+    leave() { cast.forEach(p => { p.g.shadow.visible = true; p.armL.fore.rotation.set(0, 0, 0); p.armR.fore.rotation.set(0, 0, 0); p.head.rotation.set(0, 0, 0); p.g.rotation.set(0, 0, 0); }); },
   };
 }
