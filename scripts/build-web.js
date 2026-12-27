@@ -11,6 +11,8 @@ const app = process.argv.includes('--app'), mode = process.env.ADMOB_MODE === 'p
 if (mode === 'production') {
   const id = read('android/app/src/main/res/values/strings.xml').match(/admob_app_id">([^<]*)/)?.[1] || '';
   if (!id || id.includes('3940256099942544')) { console.error('AdMob のアプリ ID がテスト用のままです。android/app/src/main/res/values/strings.xml と js/ads.js に本番の ID を入れてください'); process.exit(1); }
+  const units = read('js/ads.js').match(/production: \{([\s\S]*?)\}/)?.[1] || '', none = ['interstitial', 'rewarded', 'banner'].filter(k => !new RegExp(`${k}: 'ca-app-pub-\\d+/\\d+'`).test(units));
+  if (none.length) { console.error(`js/ads.js の production に、まだ入っていない広告ユニットがあります: ${none.join(', ')}`); process.exit(1); }
 }
 fs.rmSync(out, { recursive: true, force: true });
 for (const item of ['index.html', 'style.css', 'icon.svg', 'js', 'vendor']) fs.cpSync(path.join(root, item), path.join(out, item), { recursive: true });
