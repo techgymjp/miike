@@ -1,0 +1,135 @@
+// 機械室：巻胴・深度計・窓
+import * as THREE from '../vendor/three.module.min.js';
+import { Kit, lambert, canvasTexture, brick } from './kit.js';
+import { TUNING as T } from './tuning.js';
+const TAU = Math.PI * 2, R = 1.98; // 巻胴の半径（直径3.96m）
+
+function windowPicture(g, w, h) {
+  const s = g.createLinearGradient(0, 0, 0, h);
+  s.addColorStop(0, '#7fa6b8'); s.addColorStop(.6, '#e9cf9f'); s.addColorStop(1, '#d99a62');
+  g.fillStyle = s; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#6d7a70'; g.beginPath(); g.moveTo(0, h * .82);
+  g.quadraticCurveTo(w * .25, h * .68, w * .5, h * .8); g.quadraticCurveTo(w * .8, h * .7, w, h * .78); g.lineTo(w, h); g.lineTo(0, h); g.fill();
+  g.strokeStyle = '#33291f'; g.lineCap = 'round';
+  const L = (a, b, c, d, t) => { g.lineWidth = t; g.beginPath(); g.moveTo(a * w, b * h); g.lineTo(c * w, d * h); g.stroke(); };
+  L(.40, .34, .34, 1, 9); L(.60, .34, .66, 1, 9); L(.60, .36, .9, 1, 8); L(.33, .34, .67, .34, 10);
+  for (let i = 0; i < 4; i++) { const y = .34 + i * .165, a = .4 - i * .015, b = .6 + i * .015; L(a, y, b + .015, y + .165, 4); L(b, y, a - .015, y + .165, 4); L(a - .015, y + .165, b + .015, y + .165, 4); }
+}
+
+function dialFace(g, w) {
+  const c = w / 2; g.translate(c, c);
+  const f = g.createRadialGradient(-c * .3, -c * .3, c * .1, 0, 0, c);
+  f.addColorStop(0, '#fbf3dc'); f.addColorStop(1, '#e2cfa0');
+  g.fillStyle = f; g.beginPath(); g.arc(0, 0, c, 0, TAU); g.fill();
+  const tick = (a, r1, r2, t, col) => { g.strokeStyle = col; g.lineWidth = t; g.beginPath(); g.moveTo(Math.sin(a) * r1, -Math.cos(a) * r1); g.lineTo(Math.sin(a) * r2, -Math.cos(a) * r2); g.stroke(); };
+  const text = (s, a, r, px, col) => { g.fillStyle = col; g.font = `700 ${px}px Georgia,serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, Math.sin(a) * r, -Math.cos(a) * r); };
+  // 外側：長い針。1周24m
+  for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; tick(a, 482, i % 6 ? 446 : 424, i % 6 ? 5 : 10, '#201a14'); if (i % 2 === 0 && i) text(i, a, 396, i % 6 ? 46 : 62, '#201a14'); }
+  for (let i = -8; i <= 8; i++) if (i % 4) tick(i / 4 / 24 * TAU, 482, 460, 3, '#201a14');
+  tick(0, 490, 400, 13, '#b3261e');
+  g.fillStyle = '#b3261e'; g.beginPath(); g.moveTo(0, -398); g.lineTo(-24, -350); g.lineTo(24, -350); g.fill();
+  // 内側：短い針。0〜264mを1回で示す
+  g.translate(0, 120);
+  const A = d => (-140 + d / T.depth * 280) / 360 * TAU, at = a => a - Math.PI / 2;
+  g.lineWidth = 16; g.strokeStyle = '#b3261e';
+  for (const [a, b] of [[0, 24], [240, 264]]) { g.beginPath(); g.arc(0, 0, 176, at(A(a)), at(A(b))); g.stroke(); }
+  g.lineWidth = 4; g.strokeStyle = '#201a14'; g.beginPath(); g.arc(0, 0, 186, at(A(0)), at(A(264))); g.stroke();
+  for (let i = 0; i <= 11; i++) tick(A(i * 24), 186, 160, 5, '#201a14');
+  for (const d of [0, 72, 192, 264]) text(d, A(d), 118, 42, '#201a14');
+  text('m', 0, -165, 34, '#201a14');
+}
+
+export function buildRoom() {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#1c1310');
+  scene.fog = new THREE.Fog('#1c1310', 13, 30);
+  scene.add(new THREE.HemisphereLight('#ffe9c8', '#3a2620', 1.5));
+  const sun = new THREE.DirectionalLight('#ffd9a0', 2.2); sun.position.set(-4, 9, 6); scene.add(sun);
+
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(36, 16), new THREE.MeshLambertMaterial({ map: brick({ mortar: '#6b5146', tones: ['#9a4f36', '#8a432f', '#a65b3f', '#7d3c2b', '#94492f'] }, [18, 8]) }));
+  wall.position.set(0, 6, -9); scene.add(wall);
+
+  const k = new Kit(), iron = '#26262a', brass = '#b98a3a';
+  k.box(36, .2, 20, '#4a3a30', 0, -.1, 0);
+  for (let i = -8; i <= 8; i++) k.box(.04, .02, 20, '#2f241d', i * 1.6, .01, 0);
+  // 巻胴の台
+  k.box(1.0, 4.2, 3.4, '#71605a', -2.35, 2.1, -5.2).box(1.0, 4.2, 3.4, '#71605a', 2.35, 2.1, -5.2);
+  k.box(1.1, .16, 3.6, '#8d7b72', -2.35, 4.24, -5.2).box(1.1, .16, 3.6, '#8d7b72', 2.35, 4.24, -5.2);
+  for (const s of [-1, 1]) { k.box(.7, .8, 1, '#3e5145', s * 2.35, 4.6, -5.2); k.cyl(.5, .7, '#3e5145', s * 2.35, 4.95, -5.2, 0, 0, Math.PI / 2, 14); }
+  // 窓枠
+  for (const x of [0, -8, 8]) {
+    const y = 9.1;
+    k.box(.18, 3.4, .3, '#d8c6a4', x - 1.7, y, -8.9).box(.18, 3.4, .3, '#d8c6a4', x + 1.7, y, -8.9);
+    k.box(3.9, .25, .5, '#cbb894', x, y - 1.7, -8.85).box(3.9, .3, .4, '#cbb894', x, y + 1.75, -8.9);
+    k.box(.07, 3.3, .1, '#e6d8ba', x - .57, y, -8.88).box(.07, 3.3, .1, '#e6d8ba', x + .57, y, -8.88).box(3.4, .07, .1, '#e6d8ba', x, y + .1, -8.88);
+  }
+  // 深度計の柱
+  k.cyl(.17, 1.75, '#3e5145', 0, .875, 1.3, 0, 0, 0, 14, .12).cyl(.42, .14, '#3e5145', 0, .07, 1.3).cyl(.2, .08, brass, 0, 1.67, 1.3);
+  // ベル
+  k.box(.08, .08, 1.4, iron, 1.75, 6.6, -3.6); k.ball(.3, '#d6a53f', 1.75, 6.25, -3, 1, 1, .6);
+  scene.add(k.mesh());
+
+  const view = new THREE.MeshBasicMaterial({ map: canvasTexture(512, 512, windowPicture), fog: false });
+  const wheels = [];
+  const wk = new Kit().add(new THREE.TorusGeometry(.27, .035, 5, 20), '#33291f');
+  for (let i = 0; i < 4; i++) wk.box(.52, .025, .02, '#33291f', 0, 0, 0, 0, 0, i * Math.PI / 4);
+  const wg = wk.geometry(), wm = new THREE.MeshBasicMaterial({ color: '#33291f' });
+  for (const x of [0, -8, 8]) {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), view); p.position.set(x, 9.1, -8.97); scene.add(p);
+    const w = new THREE.Mesh(wg, wm); w.position.set(x, 9.95, -8.92); scene.add(w); wheels.push(w);
+  }
+
+  // 巻胴。正面から少しひねり、側面の腕も見せる
+  const holder = new THREE.Group(); holder.position.set(0, 4.75, -5.2); holder.rotation.y = -.42; scene.add(holder);
+  const drum = new THREE.Group(); holder.add(drum);
+  const d = new Kit(), half = 1.15, Z = Math.PI / 2;
+  d.cyl(R - .1, half * 2, '#1d1d21', 0, 0, 0, 0, 0, Z, 40);
+  // 巻かれたロープ（油の光る溝）
+  for (let i = 0; i < 17; i++) { const x = -half + .1 + i * (half * 2 - .2) / 16; if (Math.abs(x) < .06) continue; d.add(new THREE.TorusGeometry(R - .09, .058, 5, 40), i % 2 ? '#57534c' : '#6d675c', x, 0, 0, 0, Z, 0); }
+  for (const s of [-1, 1]) {
+    d.add(new THREE.TorusGeometry(R + .1, .1, 6, 44), '#34343a', s * (half + .08), 0, 0, 0, Z, 0);
+    d.add(new THREE.TorusGeometry(R - .12, .07, 5, 40), '#a8782f', s * (half + .13), 0, 0, 0, Z, 0);
+    d.cyl(.42, .4, '#34343a', s * (half + .1), 0, 0, 0, 0, Z, 16);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; d.box(.14, R * .95, .2, '#4a4a52', s * (half + .1), Math.cos(a) * R * .5, Math.sin(a) * R * .5, a, 0, 0); }
+    // 回転が分かる白い印
+    for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; d.box(.24, .12, .34, '#e8dfc8', s * (half + .08), Math.cos(a) * (R + .12), Math.sin(a) * (R + .12), a, 0, 0); }
+  }
+  d.box(.06, .05, .5, '#e8dfc8', 0, 0, R - .06, Z, 0, 0);
+  drum.add(d.mesh());
+  const rope = new Kit();
+  const line = (x, y1, z1, y2, z2) => { const dy = y2 - y1, dz = z2 - z1, l = Math.hypot(dy, dz); rope.cyl(.045, l, '#8a8272', x, (y1 + y2) / 2, (z1 + z2) / 2, Math.atan2(dz, dy), 0, 0, 6); };
+  line(-.55, R * .97, -.3, 4.2, -4); line(.55, R * .97, -.3, 4.2, -4);
+  holder.add(rope.mesh());
+
+  // 深度計
+  const dial = new THREE.Group(); dial.position.set(0, 2.55, 1.42); scene.add(dial);
+  const rim = new Kit().add(new THREE.TorusGeometry(.86, .075, 10, 48), '#c9973f').cyl(.86, .2, '#6d5020', 0, 0, -.11, Z, 0, 0, 40);
+  for (let i = 0; i < 8; i++) rim.ball(.026, '#f0cd7c', Math.sin((i + .5) / 8 * TAU) * .87, Math.cos((i + .5) / 8 * TAU) * .87, .07);
+  dial.add(rim.mesh());
+  const face = new THREE.Mesh(new THREE.CircleGeometry(.81, 48), new THREE.MeshBasicMaterial({ map: canvasTexture(1024, 1024, dialFace), fog: false }));
+  face.position.z = .01; dial.add(face);
+  const hand = (len, tail, w, col, z) => {
+    const s = new THREE.Shape(); s.moveTo(-w, -tail); s.lineTo(w, -tail); s.lineTo(w * .8, len * .6); s.lineTo(0, len); s.lineTo(-w * .8, len * .6);
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: col, fog: false })); m.position.z = z; return m;
+  };
+  const small = hand(.25, .06, .016, '#23415a', .03); small.position.y = -.19; dial.add(small);
+  const long = hand(.765, .16, .02, '#16120e', .05); dial.add(long);
+  const cap = new THREE.Mesh(new THREE.CircleGeometry(.045, 20), new THREE.MeshBasicMaterial({ color: '#c9973f', fog: false })); cap.position.z = .06; dial.add(cap);
+
+  const camera = new THREE.PerspectiveCamera(50, 1, .1, 60);
+  camera.position.set(0, 2.75, 6.5);
+  return {
+    scene, camera,
+    resize(a) { // 縦長でも深度計の幅が必ず入る
+      camera.aspect = a; camera.fov = Math.max(50, 2 * Math.atan(1.03 / a / 5.08) * 180 / Math.PI); camera.updateProjectionMatrix();
+    },
+    show(depth, shake = 0) {
+      const a = depth / R;
+      drum.rotation.x = a; wheels.forEach(w => { w.rotation.z = a * .8; });
+      long.rotation.z = -depth / T.dialTurn * TAU;
+      small.rotation.z = -(-140 + depth / T.depth * 280) / 360 * TAU;
+      camera.position.y = 2.75 + shake;
+    },
+  };
+}
+export { lambert };

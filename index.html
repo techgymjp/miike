@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>炭鉱ゲーム：見えないカゴを地下264mで止める</title>
+<meta name="description" content="頼りは深度計の針とベルだけ。炭鉱の巻揚機を動かし、カゴを坑底にぴたりと止める運転ゲーム">
+<meta name="theme-color" content="#1c1310">
+<meta property="og:type" content="website">
+<meta property="og:title" content="炭鉱の巻揚機｜Coal Mine Elevator">
+<meta property="og:description" content="見えないカゴを、地下264mでぴたりと止めろ。">
+<meta property="og:url" content="https://techgymjp.github.io/miike/">
+<meta property="og:image" content="https://techgymjp.github.io/miike/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="modulepreload" href="vendor/three.core.min.js">
+<link rel="modulepreload" href="vendor/three.module.min.js">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="title">
+<canvas id="view"></canvas>
+<div id="cut"></div>
+
+<div id="hud">
+  <button id="home" class="icon" data-aria="home"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5V20h-5.5v-5h-5v5H4z"/></svg></button>
+  <p id="way"></p>
+  <p id="msg" role="status"></p>
+</div>
+
+<div id="lever" role="slider" tabindex="-1" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" aria-orientation="vertical">
+  <span class="cap" data-t="go"></span>
+  <div id="slot"><i></i><div id="arm"></div><div id="knob"></div></div>
+  <span class="cap" data-t="brake"></span>
+</div>
+
+<main id="title" class="page">
+  <h1 data-t="title"></h1>
+  <div class="foot">
+    <button id="start" class="main" disabled><span id="bar"></span><b data-t="loading"></b></button>
+    <button id="howto" class="sub" data-t="howto"></button>
+    <select id="lang" data-aria="lang"></select>
+  </div>
+</main>
+
+<section id="help" class="page" hidden>
+  <div class="paper">
+    <h2 data-t="howto"></h2>
+    <p data-t="goal"></p>
+    <ul class="lev"><li data-t="hUp"></li><li data-t="hMid"></li><li data-t="hDown"></li></ul>
+    <p class="pc" data-t="hKey"></p>
+    <p data-t="hDial"></p>
+    <p data-t="hGap"></p>
+    <p data-t="hBell"></p>
+    <label><span data-t="sound"></span><input type="checkbox" id="snd"></label>
+    <label><span data-t="left"></span><input type="checkbox" id="lefty"></label>
+    <p class="note" data-t="hNote"></p>
+    <button id="back" class="main" data-t="back"></button>
+  </div>
+</section>
+
+<section id="result" hidden>
+  <p id="gap" dir="ltr"></p>
+  <p id="say"></p>
+  <dl><div><dt data-t="best"></dt><dd id="best" dir="ltr"></dd></div><div><dt data-t="clean"></dt><dd id="clean"></dd></div></dl>
+  <div class="row"><button id="share" class="sub" data-t="share"></button><button id="next" class="main" data-t="next"></button></div>
+</section>
+<p id="toast" role="status" hidden></p>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

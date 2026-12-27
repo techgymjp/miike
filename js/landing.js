@@ -1,0 +1,147 @@
+// 乗り場（坑底と坑口）：扉・段差・歩いて出る人
+import * as THREE from '../vendor/three.module.min.js';
+import { Kit, brick } from './kit.js';
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+
+function buildPerson(coat, pants, skin, scarf) {
+  const g = new THREE.Group(), body = new Kit();
+  body.box(.36, .5, .22, coat, 0, 1.1, 0).box(.38, .1, .24, '#3a2c20', 0, .86, 0).box(.2, .08, .2, scarf, 0, 1.37, .01);
+  body.box(.03, .4, .01, '#2a211a', 0, 1.12, .115);
+  body.ball(.115, skin, 0, 1.49, 0, .92, 1.1, .98).ball(.022, skin, 0, 1.47, .115);
+  body.ball(.014, '#1a1410', -.042, 1.505, .105).ball(.014, '#1a1410', .042, 1.505, .105);
+  body.add(new THREE.SphereGeometry(.14, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2), '#4b4a42', 0, 1.53, 0).cyl(.165, .02, '#4b4a42', 0, 1.535, .015);
+  body.cyl(.036, .05, '#c9973f', 0, 1.6, .135, Math.PI / 2, 0, 0, 10);
+  g.add(body.mesh());
+  const lamp = new THREE.Mesh(new THREE.CircleGeometry(.032, 12), new THREE.MeshBasicMaterial({ color: '#fff3c4' })); lamp.position.set(0, 1.6, .162); g.add(lamp);
+  const limb = (kit, x, y, z = 0) => { const m = kit.mesh(); m.position.set(x, y, z); return m; };
+  const arm = () => new Kit().box(.1, .5, .11, coat, 0, -.24, 0).ball(.05, skin, 0, -.53, 0);
+  const armL = limb(arm(), -.235, 1.32), armR = limb(arm(), .235, 1.32); g.add(armL, armR);
+  const legs = [-.095, .095].map(x => {
+    const th = limb(new Kit().box(.145, .44, .16, pants, 0, -.2, 0), x, .84);
+    const sh = limb(new Kit().box(.12, .34, .13, '#8a7c62', 0, -.18, 0).box(.125, .1, .25, '#1f1914', 0, -.37, .05), 0, -.42); th.add(sh); g.add(th);
+    return { th, sh };
+  });
+  return { g, armL, armR, legs };
+}
+
+export function buildLanding() {
+  const scene = new THREE.Scene();
+  const hemi = new THREE.HemisphereLight('#fff', '#443', 1); scene.add(hemi);
+  const sun = new THREE.DirectionalLight('#ffe2b0', 1); sun.position.set(3, 5, 6); scene.add(sun);
+  const headlamp = new THREE.PointLight('#ffdf9a', 10, 8, 1.6); scene.add(headlamp);
+
+  const W = 1.12, H = 2.25;
+  const wallMat = new THREE.MeshLambertMaterial({ map: brick({ mortar: '#4b443e', tones: ['#7b6f64', '#6d6258', '#857a6d', '#63594f'] }) });
+  const wall = (w, h, x, y) => {
+    const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 1.6, uv.getY(i) * h / 1.6);
+    const m = new THREE.Mesh(g, wallMat); m.position.set(x, y, 0); scene.add(m);
+  };
+  wall(9, 6, -4.5 - W, 3); wall(9, 6, 4.5 + W, 3); wall(W * 2, 6 - H, 0, H + (6 - H) / 2);
+  const k = new Kit();
+  k.box(20, 1, 9, '#4d463f', 0, -.5, 4.5);
+  k.box(W * 2, .012, .09, '#e2b23c', 0, .001, .045); // 床の縁
+  for (let i = 0; i < 9; i++) k.box(.1, .014, .09, '#231d17', -W + .14 + i * .25, .001, .045);
+  for (const s of [-1, 1]) k.box(.2, H + .15, .2, '#5a4632', s * (W + .1), H / 2, .03);
+  k.box(W * 2 + .75, .26, .26, '#5a4632', 0, H + .12, .05);
+  k.box(W * 2 + 2.4, .06, .08, '#2a2a2e', 0, H - .04, .14);
+  k.box(.07, .3, .3, '#2a2a2e', W + .42, 2.55, .2).ball(.17, '#d6a53f', W + .42, 2.4, .36, 1, 1, .7);
+  // 奥の竪坑の壁
+  k.box(3.4, 9, .1, '#17130f', 0, 1.5, -2.7).box(.1, 9, 2.7, '#17130f', -1.5, 1.5, -1.4).box(.1, 9, 2.7, '#17130f', 1.5, 1.5, -1.4);
+  scene.add(k.mesh());
+
+  const cage = new THREE.Group(), c = new Kit(), D = 2.1, F = -.05;
+  c.box(W * 2 - .08, .1, D, '#7c6143', 0, -.05, F - D / 2);
+  for (let i = 1; i < 8; i++) c.box(.012, .004, D, '#3f3122', -W + i * .28, .001, F - D / 2);
+  c.box(W * 2 - .08, .104, .05, '#f0c34a', 0, -.05, F - .02);
+  for (const s of [-1, 1]) for (const z of [F - .05, F - D]) c.box(.07, 2.1, .07, '#5b6a62', s * (W - .09), 1.05, z);
+  for (const s of [-1, 1]) for (let i = 1; i < 6; i++) c.box(.03, .05, D, '#5b6a62', s * (W - .09), i * .36, F - D / 2);
+  for (let i = 1; i < 6; i++) c.box(W * 2 - .2, .05, .03, '#5b6a62', 0, i * .36, F - D);
+  c.box(W * 2 - .08, .07, D, '#46534c', 0, 2.12, F - D / 2);
+  cage.add(c.mesh()); scene.add(cage);
+
+  const door = [-1, 1].map(s => {
+    const d = new Kit().box(W - .01, H - .1, .05, '#56645d', 0, 0, 0);
+    for (let i = 0; i < 5; i++) d.box(.035, H - .1, .03, '#6f7f76', -.44 + i * .22, 0, .035);
+    d.box(W - .01, .09, .035, '#3b463f', 0, .55, .04).box(W - .01, .09, .035, '#3b463f', 0, -.55, .04).box(W - .01, .14, .035, '#d0a137', 0, -H / 2 + .13, .04);
+    d.box(.05, .3, .07, '#c9973f', -s * .46, 0, .07);
+    const m = d.mesh(); m.position.set(s * W / 2, H / 2 - .04, .15); scene.add(m); return m;
+  });
+
+  const S = '#d9a27c';
+  const people = [['#5c6a72', '#3d4348', S, '#e7dfcd'], ['#7a6a4c', '#4a4132', '#c98f68', '#a8432f'], ['#4e5d4e', '#38403a', S, '#e7dfcd'], ['#6b5560', '#40383f', '#c98f68', '#d8b45a']].map(a => buildPerson(...a));
+  people.forEach(p => scene.add(p.g));
+  const START = [[-.42, -.5], [.38, -.75], [-.3, -1.35], [.42, -1.6]];
+
+  const camera = new THREE.PerspectiveCamera(50, .5, .05, 40);
+  const near = [new THREE.Vector3(1.2, .62, 1.75), new THREE.Vector3(.12, .2, -.1)];
+  const far = [new THREE.Vector3(1.75, 1.75, 4.9), new THREE.Vector3(-.12, .35, -.2)];
+  const look = new THREE.Vector3();
+  let gap = 0, band = 1, st = [], aspect = .5, onStep = () => {};
+
+  function pose(p, s, dt) {
+    const near = Math.abs(s.z - .02);
+    const legBase = Math.sin(s.ph), amp = s.move * .5;
+    const lift = band === 1 ? 0 : Math.max(0, 1 - near / .3) * s.move * (band === 2 ? .7 : 1);
+    p.legs.forEach((l, i) => {
+      const a = i ? -legBase : legBase, up = i === s.lead ? lift : 0;
+      l.th.rotation.x = -a * amp - up * .95;
+      l.sh.rotation.x = Math.max(0, Math.cos(s.ph) * (i ? -1 : 1)) * s.move * .75 + up * 1.15;
+    });
+    p.armL.rotation.set(legBase * amp * .8, 0, -.06); p.armR.rotation.set(-legBase * amp * .8, 0, .06);
+    if (s.reach > 0) { const A = s.reachR ? p.armR : p.armL; A.rotation.x = -1.25 * s.reach; A.rotation.z *= 1 - s.reach; }
+    // 床が変わる所で体の高さも変わる
+    const y = gap * (1 - smooth(-.16, .2, s.z));
+    p.g.position.set(s.x, y + Math.abs(Math.cos(s.ph)) * .025 * s.move + lift * .05, s.z);
+    p.g.rotation.y += (s.face - p.g.rotation.y) * Math.min(1, dt * 7);
+    p.g.rotation.x = band === 3 ? lift * .1 : 0;
+  }
+
+  return {
+    scene, camera,
+    set stepSound(f) { onStep = f; },
+    resize(a) { aspect = a; camera.aspect = a; camera.fov = a < .5 ? Math.min(66, 50 * .5 / a) : 50; camera.updateProjectionMatrix(); },
+    prepare(way, g, b) {
+      gap = g; band = b; cage.position.y = g;
+      const pit = way > 0;
+      scene.background = new THREE.Color(pit ? '#0a0807' : '#8fb0bd');
+      hemi.color.set(pit ? '#b9a48a' : '#fff4dd'); hemi.groundColor.set(pit ? '#1c1512' : '#8a7a68');
+      hemi.intensity = pit ? .75 : 2; sun.intensity = pit ? .45 : 2.2; headlamp.intensity = pit ? 11 : 1.5;
+      st = START.map(([x, z], i) => ({ x: b === 3 && i ? [0, .42, .12, .45][i] : x, z, ph: i * 1.3, move: 0, face: 0, lead: i % 2, reach: 0, reachR: i % 2 === 0, wait: i * (b === 3 ? .85 : .5), pause: b === 3 ? .4 : 0, done: false }));
+      people.forEach((p, i) => { p.g.rotation.y = 0; p.g.visible = true; pose(p, st[i], 0); });
+      this.update(0, 0, 0, 0);
+    },
+    // open: 扉の開き 0〜1, pull: カメラを引く 0〜1, walk: 歩き始めてからの秒（0なら立っている）
+    update(dt, open, pull, walk) {
+      door.forEach((d, i) => { d.position.x = (i ? 1 : -1) * (W / 2 + open * (W - .03)); });
+      camera.position.lerpVectors(near[0], far[0], pull);
+      look.lerpVectors(near[1], far[1], pull); camera.lookAt(look);
+      st.forEach((s, i) => {
+        const p = people[i];
+        if (walk > 0) {
+          let v = walk > s.wait ? 1.15 : 0;
+          const helper = band === 3 && i === 0;
+          if (band === 2 && Math.abs(s.z) < .3) v *= .75;
+          if (band === 3 && Math.abs(s.z) < .35) v *= .6;
+          if (s.pause > 0 && s.z > -.28) { s.pause -= dt; v = 0; }      // 「おっと」と立ち止まる
+          if (helper && s.z > .5 && !s.done) {                         // 先に出た人が手を貸す
+            v = 0; s.face = 2.3; s.reachR = false; s.reach = Math.min(1, s.reach + dt * 3);
+            if (st.every((o, j) => !j || o.z > .45)) { s.done = true; s.reach = 0; }
+          }
+          if (band === 3 && !helper) { const c = s.z > -.3 && s.z < .4; s.reachR = true; s.reach = clamp(s.reach + (c ? dt * 5 : -dt * 4)); }
+          const turn = smooth(.55, 1.1, s.z);
+          if (!(helper && !s.done && s.z > .5)) s.face = -turn * 1.0;
+          s.move += ((v > 0 ? 1 : 0) - s.move) * Math.min(1, dt * 9);
+          s.z += v * dt * (1 - turn * .45); s.x -= v * dt * turn * .85;
+          if (helper && !s.done && s.z > .1 && s.z < .5) s.x -= v * dt * .9; // 脇へよけて待つ
+          const before = Math.floor(s.ph / Math.PI); s.ph += v * dt * 5.6;
+          if (Math.floor(s.ph / Math.PI) !== before && s.z < 2.6) onStep();
+          if (s.x < -5) p.g.visible = false;
+        }
+        pose(p, s, dt);
+      });
+      const h = st[0]; headlamp.position.set(h.x + .2 + Math.sin(h.ph) * .1, gap + 1.75 + Math.cos(h.ph * 2) * .05, Math.max(h.z, -.5) + .75);
+    },
+  };
+}

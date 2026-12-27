@@ -1,0 +1,76 @@
+// カゴの動きの計算。画面や音に依存しない。
+import { TUNING as T } from './tuning.js';
+const STEP = 1 / 240;
+
+export class Sim {
+  constructor() { this.reset(1); }
+
+  // way: 1 = 下り, -1 = 上り
+  reset(way) {
+    this.way = way;
+    this.s = 0;            // 出発点から進んだ距離
+    this.v = 0;            // 速さ（進む向きが正）
+    this.dir = 1;          // 位置直しで戻る時だけ -1
+    this.lever = 0;        // -1（ブレーキ）〜 1（加速）
+    this.p1 = this.air = 0;// ブレーキの空気
+    this.vmax = T.maxSpeed;
+    this.accel = T.accel;
+    this.moved = false;
+    this.safety = false;
+    this.still = 0;
+    this.acc = 0;
+  }
+
+  // 監視しているカゴの実際の深さ。針はこの値だけを示す
+  get depth() { return this.way > 0 ? this.s : T.depth - this.s; }
+  // 乗り場の床から見たカゴの床の高さ（上が正）
+  get gap() { return (this.way > 0 ? T.depth : 0) - this.depth; }
+  get stopped() { return this.moved && this.v === 0 && this.still >= T.settle; }
+
+  // 位置直し。向きは終点の側へ自動で決まる
+  beginFix() {
+    const d = T.depth - this.s;
+    this.dir = d >= 0 ? 1 : -1;
+    this.vmax = Math.min(T.maxSpeed, Math.max(T.fixSpeedMin, T.fixSpeedK * Math.sqrt(Math.abs(d))));
+    this.accel = Math.min(T.accel, this.vmax / 1.2);
+    this.moved = false;
+    this.still = 0;
+  }
+
+  update(dt) {
+    this.acc += dt;
+    while (this.acc >= STEP) { this.acc -= STEP; this.step(STEP); }
+  }
+
+  step(h) {
+    const z = T.deadZone, L = this.lever;
+    const push = L > z ? (L - z) / (1 - z) : 0;
+    const pull = L < -z ? (-L - z) / (1 - z) : 0;
+    const k = Math.min(1, h / (T.brakeLag / 2));
+    this.p1 += (pull - this.p1) * k;
+    this.air += (this.p1 - this.air) * k;
+
+    // このまま進むと限度を越える時は、安全装置が必ず止める
+    const room = T.depth + T.overrun - this.s;
+    if (!this.safety && this.dir > 0 && this.v > 0 &&
+        this.v * this.v / (2 * T.safetyBrake) >= room - this.v * h * 2) this.safety = true;
+
+    let a;
+    if (this.safety) a = -T.safetyBrake;
+    else {
+      a = -this.air * T.brake;
+      if (push > 0 && this.v < this.vmax) a += push * this.accel * (1 - 0.6 * this.v / this.vmax);
+      else a -= T.coastDrag + T.coastDragSpeed * this.v;
+    }
+    this.v = Math.min(this.vmax, Math.max(0, this.v + a * h));
+    this.s += this.dir * this.v * h;
+    if (this.v > 0) { this.moved = true; this.still = 0; }
+    else if (push === 0 || this.safety) this.still += h;
+    else this.still = 0;
+  }
+}
+
+export function band(gap) {
+  const g = Math.abs(gap);
+  return g <= T.gapPerfect ? 1 : g <= T.gapStep ? 2 : g <= T.gapMax ? 3 : 0;
+}
