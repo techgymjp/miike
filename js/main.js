@@ -489,7 +489,7 @@ async function share(text, blob) {
 document.addEventListener('visibilitychange', () => { lever = key = 0; dragging = null; if (document.hidden && !Ads.showing && RIDING.includes(mode)) pause(); hush(); });
 
 // ---- 準備：音を作り終え、両方の場面を1度描いてから始められるようにする ----
-/* @web-only */ if (params.has('test')) window.__game = { sim, audio, get mode() { return mode; }, get ratio() { return ratio; }, get gap() { return gap; }, renderer, T, get load() { return load; }, set load(v) { load = v; }, begin, withTime, shareText, dayText, soloText, get solo() { return solo; }, get lite() { return lite; }, get card() { return card; }, get took() { return took; }, get runs() { return runs; }, get clean() { return clean; }, get redoUsed() { return redoUsed; }, set runs(v) { runs = v; }, get cast() { return cast; } };
+/* @web-only */ if (params.has('test')) window.__game = { sim, audio, get mode() { return mode; }, get ratio() { return ratio; }, get gap() { return gap; }, renderer, T, get load() { return load; }, set load(v) { load = v; }, begin, withTime, shareText, dayText, soloText, get solo() { return solo; }, get lite() { return lite; }, get card() { return card; }, get took() { return took; }, set elapsed(v) { elapsed = v; }, get runs() { return runs; }, get clean() { return clean; }, get redoUsed() { return redoUsed; }, set runs(v) { runs = v; }, get cast() { return cast; } };
 room.target(T.depth, 1); top.prepare(25, 0, 1); pit.prepare(25, 0, 1); room.show(0);
 drawLandings(); tea.seat(faces, 0); drawTea(); tea.leave(); unsplit(); renderer.render(room.scene, room.camera);
 requestAnimationFrame(frame);
