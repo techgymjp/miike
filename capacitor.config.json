@@ -1,0 +1,8 @@
+{
+  "appId": "jp.techgym.miike",
+  "appName": "炭鉱の巻揚機",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#1c1310"
+  }
+}

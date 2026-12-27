@@ -10,6 +10,7 @@ import { familiarFaces, nameTags } from './people.js';
 import { buildTea } from './tea.js';
 import { dayCard } from './card.js';
 import { today, dailyRide } from './daily.js';
+import { Ads } from './ads.js';
 
 const $ = id => document.getElementById(id), body = document.body;
 const store = { get(k) { try { return localStorage.getItem('makiage.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('makiage.' + k, v); } catch {} } };
@@ -24,6 +25,7 @@ function setLang(code) {
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t[e.dataset.t]; });
   document.querySelectorAll('[data-aria]').forEach(e => e.setAttribute('aria-label', t[e.dataset.aria]));
   if (ready) $('start').lastElementChild.textContent = t.start;
+  $('privacy').href = `https://techgym.jp/privacy-policy${code === 'ja' ? '' : '-en'}/`;
 }
 let ready = false;
 const faces = familiarFaces(), names = () => lang === 'ja' ? NAMES.ja : NAMES.other;
@@ -122,15 +124,67 @@ function drawLever(dt) {
 }
 addEventListener('resize', () => { slotH = 0; });
 
+// ---- 一時停止と広告（広告はアプリ版だけ。Web 版では何も出ない） ----
+const cap = window.Capacitor, native = !!cap?.isNativePlatform?.(), plugin = n => native ? cap.Plugins?.[n] : null;
+// 全画面広告を出す所。運転と運転の間、針を読んでいる間、扉が開く間には出さない
+const AD_AT = { start: true, title: true, resume: true, again: true };
+const RIDING = ['bowing', 'bell', 'run', 'quiet', 'door', 'walk', 'safety'];
+let paused = false, adBusy = false;
+const hush = () => audio.sleep(document.hidden || paused || Ads.showing);
+Ads.hooks.sound = hush;
+async function withAd(at, then) {
+  if (adBusy) return;
+  if (Ads.available && AD_AT[at]) {
+    adBusy = true; body.classList.add('wait');
+    try { await Ads.showInterstitial(3000); } catch {}
+    adBusy = false; body.classList.remove('wait');
+  }
+  then();
+}
+function pause() {
+  if (paused || adBusy) return;
+  paused = true; lever = key = 0; dragging = null; $('pause').hidden = false; hush();
+}
+function unpause() { paused = false; $('pause').hidden = true; hush(); }
+const resume = () => withAd('resume', unpause);
+const goHome = () => withAd('title', () => { unpause(); toTitle(); });
+
+// ---- 広告を見て、うまくいかなかった運転をやり直す（1日5回まで） ----
+const REDO_MAX = 5;
+let redoUsed = 0, before = null;
+const offer = { wait: 0, left: 0 };
+function offerRedo(failed) { offer.left = 0; offer.wait = failed && Ads.canReward && redoUsed < REDO_MAX ? 2.5 : 0; }
+function closeRedo() { offer.wait = offer.left = 0; $('redo').hidden = true; }
+function updateRedo(dt) { // 結果を見届けてから出し、数秒で消える
+  if (adBusy) return;
+  if (offer.wait > 0 && (offer.wait -= dt) <= 0) {
+    offer.left = 8; $('redoGo').textContent = t.redo; $('redoNote').textContent = t.redoNote.replace('{n}', REDO_MAX - redoUsed); $('redo').hidden = false;
+  } else if (offer.left > 0) {
+    if ((offer.left -= dt) <= 0) closeRedo(); else $('redoSkip').textContent = t.redoSkip.replace('{s}', Math.ceil(offer.left));
+  }
+}
+$('redoSkip').onclick = closeRedo;
+$('redoGo').onclick = async () => {
+  if (adBusy || mode !== 'result') return;
+  adBusy = true; body.classList.add('wait'); $('redoGo').textContent = t.redoWait;
+  let r = 'unavailable'; try { r = await Ads.showRewarded(); } catch {}
+  adBusy = false; body.classList.remove('wait');
+  if (r === 'unavailable') { $('redoGo').textContent = t.redoFail; offer.left = 2; return; }
+  closeRedo();
+  if (r !== 'rewarded') return;
+  redoUsed++; ({ clean, best, bestTook, photo } = before); snap = false; resetTime(); begin(way); // 成績を戻し、同じ人数と向きで
+};
+
 // ---- 1回の流れ ----
 let mode = 'title', clock = 0, way = 1, fixed = false, gap = 0, grade = 1, clean = 0, braking = false, runs = 0, best = Infinity, photo = null, snap = false, card = null;
 const RIDES = 6; // 1日の運転の回数
 const go = m => { mode = m; clock = 0; };
-const say = (text = '', warn = false) => { $('msg').textContent = text.replace(/。(?=.)/g, '。\n'); $('msg').classList.toggle('warn', warn); };
+let said = null;
+const say = (text = '', warn = false) => { if (said === text + warn) return; said = text + warn; $('msg').textContent = text.replace(/。(?=.)/g, '。\n'); $('msg').classList.toggle('warn', warn); };
 const cm = m => `${(Math.abs(m) * 100).toFixed(1)} ${t.cm}`;
 // かかった秒数。動き出してから、最後に止まった時まで（位置直しと、やり直しの時間も入る）
 let ticking = false, elapsed = 0, took = 0, bestTook = 0;
-const resetTime = () => { ticking = false; elapsed = took = 0; };
+const resetTime = () => { ticking = false; elapsed = took = 0; firstStop = null; };
 const secs = s => s > 0 ? `${s.toFixed(1)} ${t.sec}` : '';
 function withTime(el, text, s) { // 段差の横に、少し小さく秒数を並べる
   el.textContent = text;
@@ -140,7 +194,28 @@ function withTime(el, text, s) { // 段差の横に、少し小さく秒数を�
   while (el.clientWidth && el.scrollWidth > el.clientWidth && px > 11) el.style.fontSize = `${px -= 1}px`;
 }
 const timeLine = s => s > 0 ? `⏱ ${secs(s)}\n` : '';
-const allowLever = on => { allow = on; L.classList.toggle('off', !on); };
+// ---- 分かるようにする：最初の1回の手ほどきと、結果のひとこと ----
+let firstStop = null, brakeAt = null, called = false, tip = ''; // firstStop: 1回目に止まった所から終点まで（m、行きすぎは負）
+const cue = way => { way ? L.dataset.cue = way : delete L.dataset.cue; };
+const novice = () => !store.get('taught');
+// 今すぐ下いっぱいに倒したら、どこで止まるか。手ほどきの合図にだけ使い、画面には出さない
+function stopIfBraked() { const g = Object.assign(new Sim(), sim); g.lever = -1; for (let i = 0; i < 2400 && g.v > 0; i++) g.step(1 / 240); return g.s; }
+function guide() {
+  if (!called && sim.moved && stopIfBraked() + sim.v * .4 >= sim.goal) { called = true; try { navigator.vibrate?.(60); } catch {} }
+  if (called) { sim.v > 3 ? say(t.cNow, true) : say(); cue(sim.v > 3 && lever > -.5 ? 'dn' : ''); }
+  else { const push = lever < .5; say(push ? t.cUp : t.cHold); cue(push ? 'up' : ''); }
+}
+function tipLine() {
+  if (firstStop === null) return '';
+  const a = Math.abs(firstStop), m = `\u2066${a < 1 ? cm(a) : a.toFixed(1) + ' m'}\u2069`;
+  return firstStop === -Infinity ? t.late : a <= T.gapMax ? t.first : (firstStop > 0 ? t.short : t.over).replace('{m}', m);
+}
+function explain(box) { // 目盛りの針と、次はどうするか
+  const g = Math.abs(gap), at = [0, T.gapPerfect, T.gapStep, T.gapMax], i = Math.max(1, Math.min(3, band(gap) || 3));
+  box.querySelector('.meter i').style.left = `${Math.min(99, (i - 1 + (g - at[i - 1]) / (at[i] - at[i - 1])) * 100 / 3)}%`;
+  box.querySelector('.tip').textContent = tipLine();
+}
+const allowLever = on => { if (!on) cue(''); allow = on; L.classList.toggle('off', !on); };
 
 // 人数の決め方。はじめの4回で、重さとつり合いの違いを順に見せる
 const LOADS = [[12, 12], [25, 24], [22, 3], [3, 22]], rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -148,13 +223,13 @@ const kinds = [() => [rnd(2, 5), rnd(2, 5)], () => [rnd(22, 25), rnd(22, 25)], (
 let load = LOADS[0], plan = [], under = new Set(), cast = [[], []];
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function newDay() {
-  runs = 0; clean = 0; best = Infinity; photo = card = null; under.clear();
+  runs = 0; clean = 0; redoUsed = 0; best = Infinity; bestTook = 0; photo = card = null; under.clear();
   const any = shuffle(kinds.map(f => f()));
   plan = store.get('days') ? [...any, kinds[rnd(1, 3)]()] : [...LOADS, ...any.slice(0, 2)];
 }
 // 顔なじみは、朝に下り、あとで上がってくる
 function newLoad() {
-  resetTime();
+  resetTime(); before = { clean, best, bestTook, photo };
   load = plan[runs];
   const up = shuffle([...under]).slice(0, Math.min(3, load[1]));
   const down = shuffle([0, 1, 2, 3, 4, 5].filter(i => !under.has(i))).slice(0, Math.min(3, load[0]));
@@ -164,13 +239,14 @@ function newLoad() {
 function unsplit() { body.classList.remove('split'); $('pUp').style.cssText = $('pDown').style.cssText = ''; panel = 0; laid = -1; }
 
 function begin(w) {
-  way = w; fixed = false; braking = false; sim.reset(way, ...load, solo ? solo.goal : T.depth); room.target(way > 0 ? sim.goal : 0, way); body.classList.toggle('solo', !!solo);
+  way = w; fixed = false; braking = called = false; sim.reset(way, ...load, solo ? solo.goal : T.depth); room.target(way > 0 ? sim.goal : 0, way); room.chalk(brakeAt === null ? null : way > 0 ? sim.goal - brakeAt : brakeAt); body.classList.toggle('solo', !!solo);
   unsplit(); $('result').hidden = true; $('cut').style.opacity = 0;
   for (const [id, n, on] of [['pDown', load[0], way > 0], ['pUp', load[1], way < 0]]) { $(id).querySelector('i').textContent = n; $(id).classList.toggle('on', on); }
   $('count').textContent = solo ? `${solo.goal} m` : `${runs + 1}/${RIDES}`;
-  say(solo ? stopAt() : ''); allowLever(false); audio.pit(false); slotH = 0; go('bell');
+  tip = !solo && !store.get('days') && plan[runs] === LOADS[runs] ? ['', t.tHeavy, t.tFast, t.tSlow][runs] || '' : '';
+  say(solo ? stopAt() : novice() ? t.cGoal : tip); allowLever(false); audio.pit(false); slotH = 0; go('bell');
 }
-function next() { if (mode !== 'result') return; if (++runs >= RIDES) { endDay(); return; } newLoad(); begin(-way); }
+function next() { if (mode !== 'result' || adBusy || paused) return; closeRedo(); if (++runs >= RIDES) { endDay(); return; } newLoad(); begin(-way); }
 
 // ---- 今日の一往復 ----
 const stopAt = () => t.stopAt.replace('{m}', solo.goal);
@@ -189,6 +265,7 @@ function startSolo() {
   begin(1);
 }
 function saveSolo() {
+  store.set('taught', 1);
   const p = past(); p[solo.date] = { mm: Math.round(sim.gap * 1000), fix: solo.fixes, sec: Math.round(took * 10) / 10 };
   for (const d of Object.keys(p).sort().slice(0, -7)) delete p[d];
   store.set('daily', JSON.stringify(p));
@@ -197,6 +274,7 @@ function showSolo() {
   const mm = Math.round(Math.abs(gap) * 1000);
   $('solo').hidden = false;
   $('sWhen').textContent = `${t.daily}  ${md(solo.date)}`; withTime($('sGap'), `${mm} mm`, took); $('sSay').textContent = t['r' + (band(gap) || 3)];
+  explain($('solo'));
   $('sFix').textContent = `${solo.goal} m ・ ${t.fixes} ${solo.fixes}`;
   $('sPast').innerHTML = Object.entries(past()).filter(([d]) => d !== solo.date).sort().slice(-5).map(([d, r]) => `<span>${md(d)}<b>${Math.abs(+r.mm)} mm</b></span>`).join('');
   $('solo').hidden = false;
@@ -206,7 +284,7 @@ const soloText = () => `${t.post2.replace('{d}', md(solo.date)).replace('{m}', s
 const markDone = () => { $('tick').hidden = !past()[today()]; };
 
 function morning() {
-  solo = null; body.classList.remove('solo'); room.target(T.depth, 1);
+  room.chalk(null); solo = null; body.classList.remove('solo'); room.target(T.depth, 1);
   audio.pit(false); newDay(); unsplit(); allowLever(false); say(); $('shift').hidden = true; $('result').hidden = true;
   $('count').textContent = ''; body.classList.add('quietly'); $('bow').hidden = false; room.show(0); go('bow');
 }
@@ -216,15 +294,16 @@ function endDay() {
   unsplit(); audio.pit(false); $('result').hidden = true; body.classList.add('quietly'); $('count').textContent = '';
   const who = (days - 1) % 6, first = best <= T.gapPerfect ? t.t1 : clean >= 4 ? t.t2 : t.t3;
   $('talk').textContent = `${first}\n${t['p' + (who + 1)]}`;
-  $('talker').textContent = names()[who];
+  $('talker').textContent = names()[who]; $('dRedo').textContent = redoLine();
   $('shift').hidden = false; withTime($('dBest'), `${Math.round(best * 1000)} mm`, bestTook); $('dClean').textContent = `${clean}/${RIDES}`;
   $('shift').hidden = false; laid = -1; tea.seat(faces, who); audio.play('step', .4, 1.6); go('tea');
   // シェアは押した瞬間に開けるよう、画像を先に作っておく
   dayCard(photo, { big: `${Math.round(best * 1000)} mm`, secs: secs(bestTook), label: t.day, title: t.title, rtl: document.documentElement.dir === 'rtl', url: URL_GAME }).then(b => { card = b; });
 }
 function toTitle() {
+  closeRedo();
   if (mode === 'tea') tea.leave();
-  solo = null; body.classList.remove('quietly', 'solo'); $('solo').hidden = true; room.target(T.depth, 1); markDone(); $('shift').hidden = true; $('bow').hidden = true;
+  room.chalk(null); solo = null; body.classList.remove('quietly', 'solo'); $('solo').hidden = true; room.target(T.depth, 1); markDone(); $('shift').hidden = true; $('bow').hidden = true;
   audio.machine(0, 0, 0, false); audio.pit(false); allowLever(false);
   unsplit(); $('result').hidden = true; $('cut').style.opacity = 0;
   body.dataset.view = 'title'; $('title').hidden = false; sim.reset(1); go('title');
@@ -232,8 +311,10 @@ function toTitle() {
 function showResult() {
   $('result').hidden = false;
   withTime($('gap'), cm(gap), took); $('say').textContent = t['r' + grade];
+  explain($('result')); store.set('taught', 1);
   withTime($('best'), cm(best), bestTook); $('clean').textContent = clean;
   $('next').textContent = runs + 1 >= RIDES ? t.off : t.next;
+  offerRedo(fixed || grade === 3);
   go('result');
 }
 
@@ -252,13 +333,14 @@ function update(dt) {
   }
   if (mode === 'bell') {
     if (clock - dt < .5 && clock >= .5) audio.bell(way > 0 ? 2 : 3);
-    if (clock > 1.35) { allowLever(true); if (!solo && runs < 2) say(t.hint); go('run'); }
+    if (clock > (novice() ? 3 : 1.35)) { allowLever(true); go('run'); }
   } else if (mode === 'run') {
     sim.lever = allow ? lever : 0; sim.update(dt);
     if (sim.v > 0) ticking = true;
-    if (sim.moved && sim.v > .5 && !sim.safety) say();
+    if (novice() && !sim.fixing && !sim.safety) guide();
+    else if (sim.moved && sim.v > .5 && !sim.safety && (sim.fixing || !tip || sim.s > sim.goal * .4)) say();
     const pull = lever < -T.deadZone && sim.v > .3;
-    if (pull && !braking) audio.play('psh', .55);
+    if (pull && !braking) { audio.play('psh', .55); if (!sim.fixing && sim.v > 8) brakeAt = sim.goal - sim.s; }
     braking = pull;
     if (sim.safety && allow) { allowLever(false); audio.play('clunk', .9); }
     audio.machine(sim.v / T.maxSpeed, Math.max(0, lever), sim.air, sim.v > 0);
@@ -268,6 +350,7 @@ function update(dt) {
     if (sim.v > 0) sim.rang = false;
     if (sim.stopped) {
       allowLever(false); say(); audio.machine(0, 0, 0, false);
+      if (firstStop === null) firstStop = sim.safety ? -Infinity : sim.goal - sim.s;
       if (sim.safety) { say(t.safety, true); go('safety'); } else { gap = sim.gap; grade = band(gap); go('quiet'); }
     }
   } else if (mode === 'safety') {
@@ -312,12 +395,14 @@ function playMusic() {
 }
 function frame(now) {
   requestAnimationFrame(frame);
-  if (body.dataset.view === 'help') { last = now; return; }
+  const menu = body.dataset.view !== 'play' || paused;
+  Ads.setBanner(menu || ['result', 'tea', 'soloDone'].includes(mode));
+  if (body.dataset.view === 'help' || paused) { last = now; return; }
   const raw = (now - last) / 1000;
   if ((mode === 'title' || mode === 'soloDone' || lite) && raw < .028) return;      // タイトルでは描く回数を抑える
   last = now;
   const dt = Math.min(.05, raw);
-  drawLever(dt); update(dt); playMusic();
+  drawLever(dt); update(dt); if (mode === 'result') updateRedo(dt); playMusic();
   if (mode === 'tea') drawTea(); else if (inLanding()) drawLandings(); else { renderer.clear(); renderer.render(room.scene, room.camera); }
   // 重い端末では解像度を1段ずつ下げる
   if (mode !== 'title' && mode !== 'soloDone' && raw < .2) {
@@ -331,12 +416,13 @@ function frame(now) {
 
 // ---- 画面の部品 ----
 function play() {
-  audio.start(); $('title').hidden = true; body.dataset.view = 'play'; morning();
+  $('title').hidden = true; body.dataset.view = 'play'; morning();
 }
-$('start').onclick = () => { if (ready) play(); };
+$('start').onclick = () => { if (ready) { audio.start(); withAd('start', play); } };
 $('howto').onclick = () => { $('title').hidden = true; $('help').hidden = false; $('help').scrollTop = 0; body.dataset.view = 'help'; };
-$('daily').onclick = () => { if (ready) { audio.start(); startSolo(); } };
-$('soloHome').onclick = toTitle;
+$('daily').onclick = () => { if (ready) { audio.start(); past()[today()] ? startSolo() : withAd('start', startSolo); } };
+$('soloHome').onclick = goHome;
+// web-only:start
 // 資料室は、文章の確認が済むまで隠している（戻し方は README）
 $('lib').onclick = async () => {
   const { ARCHIVE } = await import('./archive.js'), [note, ...items] = ARCHIVE[lang];
@@ -345,28 +431,54 @@ $('lib').onclick = async () => {
   $('title').hidden = true; $('room').hidden = false; $('room').scrollTop = 0; body.dataset.view = 'help';
 };
 $('libBack').onclick = () => { $('room').hidden = true; $('title').hidden = false; body.dataset.view = 'title'; };
+// web-only:end
 $('lite').checked = lite;
 $('lite').onchange = e => { lite = e.target.checked; store.set('lite', lite ? 1 : 0); ratio = fullRatio(); resize(); };
 markDone();
-$('back').onclick = () => { $('help').hidden = true; $('title').hidden = false; body.dataset.view = 'title'; };
+$('back').onclick = () => withAd('title', () => { $('help').hidden = true; $('title').hidden = false; body.dataset.view = 'title'; });
 $('bow').onclick = () => { if (mode === 'bow') { $('bow').hidden = true; audio.play('bell', .3, .5); go('bowing'); } };
-$('again').onclick = () => { tea.leave(); morning(); };
-$('home').onclick = toTitle; $('next').onclick = next;
+$('again').onclick = () => withAd('again', () => { if (mode === 'tea') { tea.leave(); morning(); } });
+$('home').onclick = () => { if (Ads.available && RIDING.includes(mode)) pause(); else goHome(); }; // アプリでは、運転中は一時停止を挟む
+$('resume').onclick = resume; $('pauseHome').onclick = goHome;
+if (native) {
+  body.classList.toggle('ad', Ads.hasBanner); $('legal').hidden = false;
+  if (window.APP_VERSION !== 'dev') $('ver').textContent = window.APP_VERSION;
+  Ads.initDone.then(() => { $('adSet').hidden = !Ads.privacyOptionsRequired; });
+  $('adSet').onclick = () => Ads.showPrivacyOptions();
+  // 端末の戻るボタン
+  plugin('App')?.addListener('backButton', () => {
+    if (adBusy || Ads.showing) return;
+    if (!$('help').hidden) $('back').click();
+    else if (!$('redo').hidden) closeRedo();
+    else if (paused) resume();
+    else if (RIDING.includes(mode) || mode === 'bow' || (mode === 'result' && !solo)) pause();
+    else plugin('App').exitApp();
+  });
+}
+$('next').onclick = next;
 $('snd').checked = store.get('sound') !== '0'; audio.mute(!$('snd').checked);
 $('snd').onchange = e => { audio.mute(!e.target.checked); store.set('sound', e.target.checked ? 1 : 0); };
 $('mus').checked = store.get('music') !== '0'; audio.musicSwitch($('mus').checked);
 $('mus').onchange = e => { audio.musicSwitch(e.target.checked); store.set('music', e.target.checked ? 1 : 0); };
 // タイトルのBGMは、最初に画面へ触れた時から流れる（ブラウザの決まり）
-addEventListener('pointerup', () => { if (ready) audio.start(); });
+addEventListener('pointerup', () => { if (ready && !paused && !Ads.showing) audio.start(); });
 const lefty = on => body.classList.toggle('lefty', on);
 $('lefty').checked = store.get('lefty') === '1'; lefty($('lefty').checked);
 $('lefty').onchange = e => { lefty(e.target.checked); store.set('lefty', e.target.checked ? 1 : 0); };
+const redoLine = () => redoUsed ? t.redoN.replace('{n}', redoUsed) : '';
 const shareText = () => `${t.post.replace('{g}', cm(gap))}\n${timeLine(took)}${t.title} #techgym\n${URL_GAME}`;
-const dayText = () => `${t.postDay.replace('{g}', Math.round(best * 1000))}\n${timeLine(bestTook)}${t.title} #techgym\n${URL_GAME}`;
+const dayText = () => `${t.postDay.replace('{g}', Math.round(best * 1000))}\n${timeLine(bestTook)}${redoUsed ? redoLine() + '\n' : ''}${t.title} #techgym\n${URL_GAME}`;
 $('share').onclick = () => share(shareText());
 $('shareSolo').onclick = () => share(soloText(), card);
 $('shareDay').onclick = () => share(dayText(), card);
+const base64 = blob => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(f.result.split(',')[1]); f.onerror = no; f.readAsDataURL(blob); });
+async function shareApp(text, blob) { // アプリでは、Android の共有メニューを出す
+  let files;
+  try { if (blob) files = [(await plugin('Filesystem').writeFile({ path: 'coal-mine.png', data: await base64(blob), directory: 'CACHE' })).uri]; } catch {}
+  try { await plugin('Share').share({ text, files }); } catch {} // 閉じただけでも例外になる
+}
 async function share(text, blob) {
+  if (plugin('Share')) { shareApp(text, blob); return; }
   const files = blob ? [new File([blob], 'coal-mine.png', { type: 'image/png' })] : null;
   if (navigator.share) { try { await navigator.share(files && navigator.canShare?.({ files, text }) ? { files, text } : { text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   if (blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'coal-mine.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
@@ -374,10 +486,10 @@ async function share(text, blob) {
   catch { const a = document.createElement('textarea'); a.value = text; body.append(a); a.select(); document.execCommand('copy'); a.remove(); }
   $('toast').textContent = t.copied; $('toast').hidden = false; setTimeout(() => { $('toast').hidden = true; }, 1600);
 }
-document.addEventListener('visibilitychange', () => { audio.sleep(document.hidden); lever = key = 0; dragging = null; });
+document.addEventListener('visibilitychange', () => { lever = key = 0; dragging = null; if (document.hidden && !Ads.showing && RIDING.includes(mode)) pause(); hush(); });
 
 // ---- 準備：音を作り終え、両方の場面を1度描いてから始められるようにする ----
-if (params.has('test')) window.__game = { sim, audio, get mode() { return mode; }, get ratio() { return ratio; }, get gap() { return gap; }, renderer, T, get load() { return load; }, set load(v) { load = v; }, begin, withTime, shareText, dayText, soloText, get solo() { return solo; }, get lite() { return lite; }, get card() { return card; }, get took() { return took; }, get runs() { return runs; }, set runs(v) { runs = v; }, get cast() { return cast; } };
+/* @web-only */ if (params.has('test')) window.__game = { sim, audio, get mode() { return mode; }, get ratio() { return ratio; }, get gap() { return gap; }, renderer, T, get load() { return load; }, set load(v) { load = v; }, begin, withTime, shareText, dayText, soloText, get solo() { return solo; }, get lite() { return lite; }, get card() { return card; }, get took() { return took; }, get runs() { return runs; }, get clean() { return clean; }, get redoUsed() { return redoUsed; }, set runs(v) { runs = v; }, get cast() { return cast; } };
 room.target(T.depth, 1); top.prepare(25, 0, 1); pit.prepare(25, 0, 1); room.show(0);
 drawLandings(); tea.seat(faces, 0); drawTea(); tea.leave(); unsplit(); renderer.render(room.scene, room.camera);
 requestAnimationFrame(frame);

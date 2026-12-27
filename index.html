@@ -16,6 +16,8 @@
 <link rel="modulepreload" href="vendor/three.core.min.js">
 <link rel="modulepreload" href="vendor/three.module.min.js">
 <link rel="stylesheet" href="style.css">
+<script src="js/ads-config.js"></script>
+<script src="js/build-info.js"></script>
 </head>
 <body data-view="title">
 <canvas id="view"></canvas>
@@ -42,7 +44,7 @@
   <div class="foot">
     <button id="start" class="main" disabled><span id="bar"></span><b data-t="loading"></b></button>
     <button id="daily" class="sub"><span data-t="daily"></span><i id="tick" hidden>✓</i></button>
-    <div class="pair"><button id="howto" class="sub thin" data-t="howto"></button><button id="lib" class="sub thin" data-t="lib" hidden></button></div>
+    <div class="pair"><button id="howto" class="sub thin" data-t="howto"></button><!-- web-only --><button id="lib" class="sub thin" data-t="lib" hidden></button><!-- /web-only --></div>
     <select id="lang" data-aria="lang"></select>
   </div>
 </main>
@@ -55,6 +57,7 @@
     <ul class="lev"><li data-t="hUp"></li><li data-t="hMid"></li><li data-t="hDown"></li></ul>
     <p class="pc" data-t="hKey"></p>
     <p data-t="hDial"></p>
+    <p data-t="hChalk"></p>
     <p data-t="hLoad"></p>
     <p data-t="hGap"></p>
     <p data-t="hTime"></p>
@@ -66,34 +69,52 @@
     <label><span data-t="left"></span><input type="checkbox" id="lefty"></label>
     <p class="note" data-t="hNote"></p>
     <button id="back" class="main" data-t="back"></button>
+    <p id="legal" class="note" hidden><a id="privacy" target="_blank" rel="noopener" data-t="privacy"></a> <button id="adSet" data-t="adSet" hidden></button> <span id="ver" dir="ltr"></span></p>
   </div>
 </section>
 
+<!-- web-only -->
 <section id="room" class="page" hidden>
   <div class="paper"><h2 data-t="lib"></h2><p class="note" id="libNote"></p><div id="libBody"></div><button id="libBack" class="main" data-t="back"></button></div>
 </section>
+<!-- /web-only -->
 
 <button id="bow" hidden data-t="bow"></button>
 
 <section id="result" class="sheet" hidden>
   <p id="gap" dir="ltr"></p>
+  <div class="meter" dir="ltr"><i></i></div>
   <p id="say"></p>
+  <p class="tip"></p>
   <dl><div><dt data-t="day"></dt><dd id="best" dir="ltr"></dd></div><div><dt data-t="clean"></dt><dd id="clean"></dd></div></dl>
   <div class="row"><button id="share" class="sub" data-t="share"></button><button id="next" class="main" data-t="next"></button></div>
 </section>
 <section id="shift" class="sheet" hidden>
   <p id="talk"></p>
   <p id="talker"></p>
+  <p id="dRedo" class="note"></p>
   <dl><div><dt data-t="day"></dt><dd id="dBest" dir="ltr"></dd></div><div><dt data-t="clean"></dt><dd id="dClean" dir="ltr"></dd></div></dl>
   <div class="row"><button id="shareDay" class="sub" data-t="share"></button><button id="again" class="main" data-t="again"></button></div>
 </section>
 <section id="solo" class="sheet" hidden>
   <p id="sWhen"></p>
   <p id="sGap" class="big" dir="ltr"></p>
+  <div class="meter" dir="ltr"><i></i></div>
   <p id="sSay"></p>
   <p id="sFix"></p>
+  <p class="tip"></p>
   <div id="sPast" dir="ltr"></div>
   <div class="row"><button id="shareSolo" class="sub" data-t="share"></button><button id="soloHome" class="main" data-t="home"></button></div>
+</section>
+<section id="redo" hidden>
+  <button id="redoGo" class="main"></button>
+  <p id="redoNote"></p>
+  <button id="redoSkip" class="sub thin"></button>
+</section>
+<section id="pause" class="page" hidden>
+  <h2 data-t="paused"></h2>
+  <button id="resume" class="main" data-t="resume"></button>
+  <button id="pauseHome" class="sub" data-t="home"></button>
 </section>
 <p id="toast" role="status" hidden></p>
 <script type="module" src="js/main.js"></script>

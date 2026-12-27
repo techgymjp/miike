@@ -125,6 +125,9 @@ export function buildRoom() {
   const tri = new THREE.Shape(); tri.moveTo(0, 440 * U); tri.lineTo(-24 * U, 492 * U); tri.lineTo(24 * U, 492 * U); mark.add(new THREE.Mesh(new THREE.ShapeGeometry(tri), red));
   const SMALL = d => (-140 + d / T.depth * 280) / 360 * TAU, span = SMALL(T.dialTurn) - SMALL(0);
   const zone = new THREE.Mesh(new THREE.RingGeometry(166 * U, 185 * U, 12, 1, Math.PI / 2 - span, span), red); zone.position.set(0, -.19, .015); dial.add(zone);
+  // 青い印：前の運転で、ブレーキをかけ始めた所
+  const chalk = new THREE.Group(), tick = new THREE.Shape(); tick.moveTo(0, 176 * U); tick.lineTo(-15 * U, 212 * U); tick.lineTo(15 * U, 212 * U);
+  chalk.add(new THREE.Mesh(new THREE.ShapeGeometry(tick), new THREE.MeshBasicMaterial({ color: '#1f6fb5', fog: false }))); chalk.position.set(0, -.19, .016); chalk.visible = false; dial.add(chalk);
   const hand = (len, tail, w, col, z) => {
     const s = new THREE.Shape(); s.moveTo(-w, -tail); s.lineTo(w, -tail); s.lineTo(w * .8, len * .6); s.lineTo(0, len); s.lineTo(-w * .8, len * .6);
     const m = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: col, fog: false })); m.position.z = z; return m;
@@ -142,6 +145,7 @@ export function buildRoom() {
     },
     // 止める深さ d と、向き（1 = 下り）
     target(d, way) { mark.rotation.z = -d / T.dialTurn * TAU; zone.rotation.z = -SMALL(way > 0 ? d - T.dialTurn : d); },
+    chalk(d) { chalk.visible = d !== null; if (d !== null) chalk.rotation.z = -SMALL(d); },
     // 朝の一礼。b: 頭の下がり具合 0〜1、go: 運転台へ向き直る 0〜1
     bow(b, go) {
       const m = (a, c) => a + (c - a) * go;

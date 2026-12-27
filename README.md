@@ -1,6 +1,6 @@
 # 炭鉱の巻揚機（仮）
 
-見えないカゴを、深度計の針だけを頼りに地下264mでぴたりと止める、縦画面の3Dゲーム。段階4の試作（今日の一往復、軽い表示、6回の1日、顔なじみの6人、共有の画像、人数の重さ、2台のつり合い、上下同時の扉、位置直し）。
+見えないカゴを、深度計の針だけを頼りに地下264mでぴたりと止める、縦画面の3Dゲーム。段階5（Androidアプリ化）。（今日の一往復、軽い表示、6回の1日、顔なじみの6人、共有の画像、人数の重さ、2台のつり合い、上下同時の扉、位置直し）。
 
 遊ぶ：https://techgymjp.github.io/miike/ （mainブランチの直下をGitHub Pagesで公開。ビルド不要）
 
@@ -22,9 +22,35 @@
 | `js/day.js` | 一礼とお茶、6人の言葉（20言語） |
 | `js/daily.js` | 今日の一往復（日付から人数と深さを決める）と文言 |
 | `js/time.js` | 運転にかかった秒数の文言 |
+| `js/coach.js` | 最初の1回の手ほどきと、結果のひとこと（20言語） |
+| `js/app-text.js` | 一時停止とアプリ版の文言（20言語） |
+| `js/ads.js` | AdMobの広告（アプリ版だけ動く） |
+| `scripts/build-web.js` | アプリに入れるファイルを `www/` に作る |
 | `js/audio.js` | 音 |
 | `js/i18n.js` | 20言語の文言と、シェアするURL |
 | `test/check.mjs` | 動きと文言の点検（`node test/check.mjs`） |
+
+## Android アプリ
+
+構成は techgymjp/jet-fighter の `docs/ANDROID_PORTING.md` と同じ（Capacitor 8）。パッケージ名は `jp.techgym.miike`。
+
+- 動作確認用のAPK（テスト広告）：https://github.com/techgymjp/miike/releases/tag/android-latest
+- 直接：https://github.com/techgymjp/miike/releases/latest/download/miike.apk
+- QRコード：`docs/apk-qr.png`
+
+mainへpushすると、GitHub Actions がビルドして上のリリースを差し替える。Google Play へは techgymjp/play-publisher から出す。
+
+**公開の前に、AdMobのIDを入れる。** アプリIDは `android/app/src/main/res/values/strings.xml` の `admob_app_id`、広告ユニット3つは `js/ads.js` の `production`。アプリIDがテスト用のままだと、本番のビルドは止まる。
+
+| 広告 | 出す場面 |
+|---|---|
+| バナー | タイトル、遊び方、一時停止、結果 |
+| 全画面 | はじめる、タイトルへ戻る、一時停止からの再開、もう1日。`js/main.js` の `AD_AT` で切り替える |
+| リワード | 位置直しをした時か段差が10cmを超えた時に、その運転を同じ人数でやり直す。1日5回まで。「今日の一往復」では使えない |
+
+運転中、止まってから扉が開くまで、運転と運転の間には、広告を出さない。
+
+アプリには、隠している資料室と点検用の入口を入れない（`web-only` の印の部分を取り除く）。アイコンの元画像は `assets/` と `docs/store/play/icon-512.png`。
 
 ## 素材の出どころ
 
@@ -57,3 +83,7 @@
 | 戦時中の動員と捕虜 | [Palmer, Asia-Pacific Journal](https://apjjf.org/2021/13/Palmer)、国土交通省の多言語解説 | 検索結果の要約で一致 |
 | 2015年の世界遺産登録 | 文化庁、福岡県 | 検索結果の要約で一致 |
 | 囚人労働、閉山の日付 | 企画書（ウィキペディア） | 未照合 |
+
+## ライセンス
+
+著作権はテックジム株式会社に帰属する。無断での複製・改変・再配布・公開・販売は禁止。受講生の学習目的の利用は認める（ストアでの公開や商用利用は不可）。詳しくは `LICENSE`。three.js は MIT ライセンス。

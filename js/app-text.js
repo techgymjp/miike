@@ -1,0 +1,24 @@
+// 一時停止と、アプリ版だけの文言（20言語）。{n} は回数、{s} は秒
+export const APP_KEYS = ['paused', 'resume', 'redo', 'redoNote', 'redoSkip', 'redoWait', 'redoFail', 'redoN', 'privacy', 'adSet'];
+export const APP = {
+ja: ['一時停止', 'つづける', '広告を見て、この運転をやり直す', '同じ人数で、もう一度。残り {n} 回', 'このまま進む（{s}）', '広告を準備しています', '今は広告を出せません', 'やり直し {n} 回', 'プライバシーポリシー', '広告の設定'],
+en: ['Paused', 'Resume', 'Watch an ad to redo this run', 'Same people, one more try. {n} left', 'Carry on ({s})', 'Preparing the ad', 'No ad is available now', 'Redone: {n}', 'Privacy policy', 'Ad settings'],
+es: ['En pausa', 'Continuar', 'Ver un anuncio y repetir este viaje', 'Las mismas personas, otra vez. Quedan {n}', 'Seguir así ({s})', 'Preparando el anuncio', 'Ahora no hay anuncios', 'Repeticiones: {n}', 'Política de privacidad', 'Ajustes de anuncios'],
+pt: ['Em pausa', 'Continuar', 'Ver um anúncio e refazer esta viagem', 'As mesmas pessoas, outra vez. Restam {n}', 'Seguir assim ({s})', 'Preparando o anúncio', 'Nenhum anúncio disponível agora', 'Refeitas: {n}', 'Política de privacidade', 'Configurações de anúncios'],
+de: ['Pause', 'Weiter', 'Werbung ansehen und Fahrt wiederholen', 'Gleich viele Menschen, noch ein Versuch. Übrig: {n}', 'So weitermachen ({s})', 'Werbung wird vorbereitet', 'Zurzeit keine Werbung verfügbar', 'Wiederholt: {n}', 'Datenschutzerklärung', 'Werbeeinstellungen'],
+fr: ['En pause', 'Reprendre', 'Voir une pub et refaire ce trajet', 'Les mêmes personnes, encore une fois. Reste : {n}', 'Continuer ainsi ({s})', 'Préparation de la publicité', 'Aucune publicité disponible', 'Trajets refaits : {n}', 'Confidentialité', 'Réglages des publicités'],
+it: ['In pausa', 'Riprendi', 'Guarda un annuncio e rifai la corsa', 'Le stesse persone, ancora una volta. Restano: {n}', 'Vai avanti così ({s})', 'Preparazione dell’annuncio', 'Nessun annuncio disponibile ora', 'Corse rifatte: {n}', 'Informativa sulla privacy', 'Impostazioni annunci'],
+ko: ['일시 정지', '계속하기', '광고 보고 이번 운전 다시 하기', '같은 인원으로 한 번 더. {n}회 남음', '이대로 진행 ({s})', '광고를 준비하는 중', '지금은 광고가 없습니다', '다시 하기 {n}회', '개인정보처리방침', '광고 설정'],
+'zh-Hant': ['暫停', '繼續', '看廣告，重來這一趟', '人數相同，再試一次。剩 {n} 次', '就這樣繼續（{s}）', '正在準備廣告', '目前沒有廣告', '重來 {n} 次', '隱私權政策', '廣告設定'],
+id: ['Dijeda', 'Lanjutkan', 'Tonton iklan untuk mengulang', 'Jumlah orang sama, coba lagi. Sisa {n}', 'Lanjut saja ({s})', 'Menyiapkan iklan', 'Iklan belum tersedia', 'Diulang: {n}', 'Kebijakan privasi', 'Setelan iklan'],
+ru: ['Пауза', 'Продолжить', 'Посмотреть рекламу и повторить рейс', 'Те же люди, ещё одна попытка. Осталось: {n}', 'Оставить так ({s})', 'Реклама загружается', 'Сейчас рекламы нет', 'Повторов: {n}', 'Конфиденциальность', 'Настройки рекламы'],
+vi: ['Tạm dừng', 'Tiếp tục', 'Xem quảng cáo để làm lại chuyến này', 'Cùng số người, thử lại lần nữa. Còn {n} lần', 'Cứ đi tiếp ({s})', 'Đang chuẩn bị quảng cáo', 'Hiện không có quảng cáo', 'Làm lại {n} lần', 'Chính sách quyền riêng tư', 'Cài đặt quảng cáo'],
+tr: ['Duraklatıldı', 'Devam et', 'Reklam izle, bu seferi tekrarla', 'Aynı kişi sayısı, bir deneme daha. Kalan: {n}', 'Böyle devam et ({s})', 'Reklam hazırlanıyor', 'Şu anda reklam yok', 'Tekrar: {n}', 'Gizlilik politikası', 'Reklam ayarları'],
+th: ['หยุดชั่วคราว', 'เล่นต่อ', 'ดูโฆษณาเพื่อเล่นเที่ยวนี้ใหม่', 'จำนวนคนเท่าเดิม ลองอีกครั้ง เหลือ {n} ครั้ง', 'ไปต่อเลย ({s})', 'กำลังเตรียมโฆษณา', 'ตอนนี้ไม่มีโฆษณา', 'เล่นใหม่ {n} ครั้ง', 'นโยบายความเป็นส่วนตัว', 'การตั้งค่าโฆษณา'],
+ar: ['إيقاف مؤقت', 'متابعة', 'شاهد إعلانًا لإعادة هذه الرحلة', 'العدد نفسه، محاولة أخرى. المتبقي: {n}', 'المتابعة هكذا ({s})', 'جارٍ تجهيز الإعلان', 'لا يوجد إعلان الآن', 'مرات الإعادة: {n}', 'سياسة الخصوصية', 'إعدادات الإعلانات'],
+hi: ['रुका हुआ', 'जारी रखें', 'विज्ञापन देखकर यह फेरा दोहराएँ', 'उतने ही लोग, एक और कोशिश। बाकी: {n}', 'ऐसे ही आगे बढ़ें ({s})', 'विज्ञापन तैयार हो रहा है', 'अभी कोई विज्ञापन नहीं है', 'दोहराया: {n}', 'निजता नीति', 'विज्ञापन सेटिंग'],
+bn: ['বিরতি', 'চালিয়ে যান', 'বিজ্ঞাপন দেখে আবার চালান', 'একই লোকসংখ্যা, আরেকবার। বাকি: {n}', 'এভাবেই এগোন ({s})', 'বিজ্ঞাপন প্রস্তুত হচ্ছে', 'এখন কোনো বিজ্ঞাপন নেই', 'আবার চালানো: {n}', 'গোপনীয়তা নীতি', 'বিজ্ঞাপন সেটিংস'],
+ur: ['وقفہ', 'جاری رکھیں', 'اشتہار دیکھ کر یہ پھیرا دہرائیں', 'اتنے ہی لوگ، ایک اور کوشش۔ باقی: {n}', 'ایسے ہی آگے بڑھیں ({s})', 'اشتہار تیار ہو رہا ہے', 'ابھی کوئی اشتہار نہیں', 'دہرایا: {n}', 'رازداری کی پالیسی', 'اشتہار کی ترتیبات'],
+sw: ['Imesitishwa', 'Endelea', 'Tazama tangazo urudie safari hii', 'Watu walewale, jaribu tena. Zimebaki {n}', 'Endelea hivi ({s})', 'Tangazo linaandaliwa', 'Hakuna tangazo kwa sasa', 'Zilizorudiwa: {n}', 'Sera ya faragha', 'Mipangilio ya matangazo'],
+ta: ['இடைநிறுத்தம்', 'தொடரவும்', 'விளம்பரம் பார்த்து மீண்டும் இயக்கு', 'அதே எண்ணிக்கை, இன்னொரு முயற்சி. மீதம்: {n}', 'இப்படியே தொடரவும் ({s})', 'விளம்பரம் தயாராகிறது', 'இப்போது விளம்பரம் இல்லை', 'மீண்டும் இயக்கியது: {n}', 'தனியுரிமைக் கொள்கை', 'விளம்பர அமைப்புகள்'],
+};
