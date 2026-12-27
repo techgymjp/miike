@@ -21,6 +21,7 @@
 | `js/card.js` | 共有する画像 |
 | `js/day.js` | 一礼とお茶、6人の言葉（20言語） |
 | `js/daily.js` | 今日の一往復（日付から人数と深さを決める）と文言 |
+| `js/time.js` | 運転にかかった秒数の文言 |
 | `js/audio.js` | 音 |
 | `js/i18n.js` | 20言語の文言と、シェアするURL |
 | `test/check.mjs` | 動きと文言の点検（`node test/check.mjs`） |

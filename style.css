@@ -89,3 +89,6 @@ dt{font-size:13px;line-height:1.3}dd{margin:0;font-weight:800;font-size:19px}
 .solo #pUp{opacity:.75}.split.solo #pUp{display:none}
 @media (max-height:700px){#title{padding-top:calc(24px + var(--st));padding-bottom:calc(16px + var(--sb))}.foot{gap:11px}h1{font-size:34px}}
 .pair>:only-child,.pair:has([hidden])>*{grid-column:1/-1}
+.secs{display:inline-block;margin-inline-start:16px;font-size:.58em;font-weight:700;color:#6b4a1f;white-space:nowrap}
+dd .secs{margin-inline-start:8px;font-size:.68em}
+#gap,.big,#result dd,#shift dd{white-space:nowrap}

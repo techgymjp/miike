@@ -128,6 +128,18 @@ const RIDES = 6; // 1日の運転の回数
 const go = m => { mode = m; clock = 0; };
 const say = (text = '', warn = false) => { $('msg').textContent = text.replace(/。(?=.)/g, '。\n'); $('msg').classList.toggle('warn', warn); };
 const cm = m => `${(Math.abs(m) * 100).toFixed(1)} ${t.cm}`;
+// かかった秒数。動き出してから、最後に止まった時まで（位置直しと、やり直しの時間も入る）
+let ticking = false, elapsed = 0, took = 0, bestTook = 0;
+const resetTime = () => { ticking = false; elapsed = took = 0; };
+const secs = s => s > 0 ? `${s.toFixed(1)} ${t.sec}` : '';
+function withTime(el, text, s) { // 段差の横に、少し小さく秒数を並べる
+  el.textContent = text;
+  if (s > 0) { const e = document.createElement('span'); e.className = 'secs'; e.textContent = secs(s); el.append(' ', e); }
+  // 単位が長い言語でも1行に収める（見えている時だけ測れる）
+  el.style.fontSize = ''; let px = parseFloat(getComputedStyle(el).fontSize);
+  while (el.clientWidth && el.scrollWidth > el.clientWidth && px > 11) el.style.fontSize = `${px -= 1}px`;
+}
+const timeLine = s => s > 0 ? `⏱ ${secs(s)}\n` : '';
 const allowLever = on => { allow = on; L.classList.toggle('off', !on); };
 
 // 人数の決め方。はじめの4回で、重さとつり合いの違いを順に見せる
@@ -142,6 +154,7 @@ function newDay() {
 }
 // 顔なじみは、朝に下り、あとで上がってくる
 function newLoad() {
+  resetTime();
   load = plan[runs];
   const up = shuffle([...under]).slice(0, Math.min(3, load[1]));
   const down = shuffle([0, 1, 2, 3, 4, 5].filter(i => !under.has(i))).slice(0, Math.min(3, load[0]));
@@ -168,27 +181,28 @@ function startSolo() {
   solo = { date, ...ride, fixes: 0 }; card = photo = null;
   $('title').hidden = true; body.dataset.view = 'play'; allowLever(false);
   if (done) { // もう済んでいる日は、結果だけを見せる
-    gap = done.mm / 1000; solo.fixes = done.fix; body.classList.add('quietly'); $('count').textContent = '';
+    gap = done.mm / 1000; solo.fixes = done.fix; took = +done.sec || 0; body.classList.add('quietly'); $('count').textContent = '';
     room.target(solo.goal, 1); room.show(solo.goal - gap); showSolo(); go('soloDone'); return;
   }
-  runs = 0; load = ride.load;
+  runs = 0; load = ride.load; resetTime();
   const who = shuffle([0, 1, 2, 3, 4, 5]).slice(0, Math.min(3, load[0])).sort((a, b) => a - b); cast = [who.map(i => faces[i]), []];
   begin(1);
 }
 function saveSolo() {
-  const p = past(); p[solo.date] = { mm: Math.round(sim.gap * 1000), fix: solo.fixes };
+  const p = past(); p[solo.date] = { mm: Math.round(sim.gap * 1000), fix: solo.fixes, sec: Math.round(took * 10) / 10 };
   for (const d of Object.keys(p).sort().slice(0, -7)) delete p[d];
   store.set('daily', JSON.stringify(p));
 }
 function showSolo() {
   const mm = Math.round(Math.abs(gap) * 1000);
-  $('sWhen').textContent = `${t.daily}  ${md(solo.date)}`; $('sGap').textContent = `${mm} mm`; $('sSay').textContent = t['r' + (band(gap) || 3)];
+  $('solo').hidden = false;
+  $('sWhen').textContent = `${t.daily}  ${md(solo.date)}`; withTime($('sGap'), `${mm} mm`, took); $('sSay').textContent = t['r' + (band(gap) || 3)];
   $('sFix').textContent = `${solo.goal} m ・ ${t.fixes} ${solo.fixes}`;
   $('sPast').innerHTML = Object.entries(past()).filter(([d]) => d !== solo.date).sort().slice(-5).map(([d, r]) => `<span>${md(d)}<b>${Math.abs(+r.mm)} mm</b></span>`).join('');
   $('solo').hidden = false;
-  if (photo) dayCard(photo, { big: `${mm} mm`, label: `${t.daily} ${md(solo.date)}`, title: t.title, rtl: document.documentElement.dir === 'rtl', url: URL_GAME }).then(b => { card = b; });
+  if (photo) dayCard(photo, { big: `${mm} mm`, secs: secs(took), label: `${t.daily} ${md(solo.date)}`, title: t.title, rtl: document.documentElement.dir === 'rtl', url: URL_GAME }).then(b => { card = b; });
 }
-const soloText = () => `${t.post2.replace('{d}', md(solo.date)).replace('{m}', solo.goal).replace('{g}', Math.round(Math.abs(gap) * 1000))}\n${t.title} #techgym\n${URL_GAME}`;
+const soloText = () => `${t.post2.replace('{d}', md(solo.date)).replace('{m}', solo.goal).replace('{g}', Math.round(Math.abs(gap) * 1000))}\n${timeLine(took)}${t.title} #techgym\n${URL_GAME}`;
 const markDone = () => { $('tick').hidden = !past()[today()]; };
 
 function morning() {
@@ -203,10 +217,10 @@ function endDay() {
   const who = (days - 1) % 6, first = best <= T.gapPerfect ? t.t1 : clean >= 4 ? t.t2 : t.t3;
   $('talk').textContent = `${first}\n${t['p' + (who + 1)]}`;
   $('talker').textContent = names()[who];
-  $('dBest').textContent = `${Math.round(best * 1000)} mm`; $('dClean').textContent = `${clean}/${RIDES}`;
+  $('shift').hidden = false; withTime($('dBest'), `${Math.round(best * 1000)} mm`, bestTook); $('dClean').textContent = `${clean}/${RIDES}`;
   $('shift').hidden = false; laid = -1; tea.seat(faces, who); audio.play('step', .4, 1.6); go('tea');
   // シェアは押した瞬間に開けるよう、画像を先に作っておく
-  dayCard(photo, { big: `${Math.round(best * 1000)} mm`, label: t.day, title: t.title, rtl: document.documentElement.dir === 'rtl', url: URL_GAME }).then(b => { card = b; });
+  dayCard(photo, { big: `${Math.round(best * 1000)} mm`, secs: secs(bestTook), label: t.day, title: t.title, rtl: document.documentElement.dir === 'rtl', url: URL_GAME }).then(b => { card = b; });
 }
 function toTitle() {
   if (mode === 'tea') tea.leave();
@@ -216,14 +230,16 @@ function toTitle() {
   body.dataset.view = 'title'; $('title').hidden = false; sim.reset(1); go('title');
 }
 function showResult() {
-  $('gap').textContent = cm(gap); $('say').textContent = t['r' + grade];
-  $('best').textContent = cm(best); $('clean').textContent = clean;
+  $('result').hidden = false;
+  withTime($('gap'), cm(gap), took); $('say').textContent = t['r' + grade];
+  withTime($('best'), cm(best), bestTook); $('clean').textContent = clean;
   $('next').textContent = runs + 1 >= RIDES ? t.off : t.next;
-  $('result').hidden = false; go('result');
+  go('result');
 }
 
 function update(dt) {
   clock += dt;
+  if (ticking && (mode === 'run' || mode === 'quiet' || mode === 'safety')) elapsed += dt;
   if (mode === 'title') { room.show(clock * 1.2); return; }
   if (mode === 'soloDone') return;
   if (mode === 'tea') { tea.update(clock); return; }
@@ -239,6 +255,7 @@ function update(dt) {
     if (clock > 1.35) { allowLever(true); if (!solo && runs < 2) say(t.hint); go('run'); }
   } else if (mode === 'run') {
     sim.lever = allow ? lever : 0; sim.update(dt);
+    if (sim.v > 0) ticking = true;
     if (sim.moved && sim.v > .5 && !sim.safety) say();
     const pull = lever < -T.deadZone && sim.v > .3;
     if (pull && !braking) audio.play('psh', .55);
@@ -246,7 +263,7 @@ function update(dt) {
     if (sim.safety && allow) { allowLever(false); audio.play('clunk', .9); }
     audio.machine(sim.v / T.maxSpeed, Math.max(0, lever), sim.air, sim.v > 0);
     if (sim.v === 0 && sim.moved && !sim.rang) { // 止まった瞬間の1回だけ
-      sim.rang = true; audio.play('psh', .35, .8); try { navigator.vibrate?.(35); } catch {}
+      sim.rang = true; took = elapsed; audio.play('psh', .35, .8); try { navigator.vibrate?.(35); } catch {}
     }
     if (sim.v > 0) sim.rang = false;
     if (sim.stopped) {
@@ -268,7 +285,7 @@ function update(dt) {
     both(dt, open * open * (3 - 2 * open), 0, 0);
     if (open >= 1) {
       if (!fixed) clean++;
-      if (solo || Math.abs(gap) < best) { best = Math.abs(gap); snap = true; }
+      if (solo || Math.abs(gap) < best) { best = Math.abs(gap); bestTook = took; snap = true; }
       go('walk');
     }
   }
@@ -344,8 +361,8 @@ addEventListener('pointerup', () => { if (ready) audio.start(); });
 const lefty = on => body.classList.toggle('lefty', on);
 $('lefty').checked = store.get('lefty') === '1'; lefty($('lefty').checked);
 $('lefty').onchange = e => { lefty(e.target.checked); store.set('lefty', e.target.checked ? 1 : 0); };
-const shareText = () => `${t.post.replace('{g}', cm(gap))}\n${t.title} #techgym\n${URL_GAME}`;
-const dayText = () => `${t.postDay.replace('{g}', Math.round(best * 1000))}\n${t.title} #techgym\n${URL_GAME}`;
+const shareText = () => `${t.post.replace('{g}', cm(gap))}\n${timeLine(took)}${t.title} #techgym\n${URL_GAME}`;
+const dayText = () => `${t.postDay.replace('{g}', Math.round(best * 1000))}\n${timeLine(bestTook)}${t.title} #techgym\n${URL_GAME}`;
 $('share').onclick = () => share(shareText());
 $('shareSolo').onclick = () => share(soloText(), card);
 $('shareDay').onclick = () => share(dayText(), card);
@@ -360,7 +377,7 @@ async function share(text, blob) {
 document.addEventListener('visibilitychange', () => { audio.sleep(document.hidden); lever = key = 0; dragging = null; });
 
 // ---- 準備：音を作り終え、両方の場面を1度描いてから始められるようにする ----
-if (params.has('test')) window.__game = { sim, audio, get mode() { return mode; }, get ratio() { return ratio; }, get gap() { return gap; }, renderer, T, get load() { return load; }, set load(v) { load = v; }, begin, shareText, dayText, soloText, get solo() { return solo; }, get lite() { return lite; }, get card() { return card; }, get runs() { return runs; }, set runs(v) { runs = v; }, get cast() { return cast; } };
+if (params.has('test')) window.__game = { sim, audio, get mode() { return mode; }, get ratio() { return ratio; }, get gap() { return gap; }, renderer, T, get load() { return load; }, set load(v) { load = v; }, begin, withTime, shareText, dayText, soloText, get solo() { return solo; }, get lite() { return lite; }, get card() { return card; }, get took() { return took; }, get runs() { return runs; }, set runs(v) { runs = v; }, get cast() { return cast; } };
 room.target(T.depth, 1); top.prepare(25, 0, 1); pit.prepare(25, 0, 1); room.show(0);
 drawLandings(); tea.seat(faces, 0); drawTea(); tea.leave(); unsplit(); renderer.render(room.scene, room.camera);
 requestAnimationFrame(frame);
