@@ -1,12 +1,12 @@
 # 炭鉱の巻揚機（仮）
 
-見えないカゴを、深度計の針だけを頼りに地下264mでぴたりと止める、縦画面の3Dゲーム。段階1の試作。
+見えないカゴを、深度計の針だけを頼りに地下264mでぴたりと止める、縦画面の3Dゲーム。段階2の試作（人数の重さ、2台のつり合い、上下同時の扉、位置直し）。
 
 遊ぶ：https://techgymjp.github.io/miike/ （mainブランチの直下をGitHub Pagesで公開。ビルド不要）
 
 ## 手ざわりの調整
 
-`js/tuning.js` の1か所にまとめてある。加速、惰性、ブレーキの強さと遅れ（`brakeLag`）、扉が開くまでの間（`silence`・`doorWait`・`doorOpen`）など。
+`js/tuning.js` の1か所にまとめてある。加速、惰性、ブレーキの強さと遅れ（`brakeLag`）、扉が開くまでの間（`silence`・`doorWait`・`doorOpen`）など。人数の重さは `personMass`、つり合いの効きは `balance`、鈍さは `drumMass`。
 
 ## ファイル
 

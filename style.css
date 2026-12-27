@@ -37,15 +37,21 @@ h2{margin:0;font-size:30px;line-height:1.2}
 [data-view=play] #hud{display:block}
 .icon{position:absolute;inset-inline-start:0;top:0;width:44px;height:44px;padding:10px;border-radius:10px;background:#241811cc;pointer-events:auto}
 .icon svg{fill:var(--paper);display:block}
-#way{display:inline-block;margin-top:3px;padding:4px 18px;border-radius:6px;background:var(--paper);color:var(--ink);font-weight:800;font-size:19px}
-#way:empty,#msg:empty{visibility:hidden}
-#msg{width:fit-content;max-width:min(330px,100%);margin:14px auto 0;padding:8px 14px;border-radius:8px;background:#241811e0;font-weight:700;line-height:1.4}
+#plates{display:flex;justify-content:center;gap:8px;margin-inline:50px 0}
+.plate{display:grid;justify-items:center;padding:3px 13px 5px;border-radius:6px;background:#6f6350;color:#fff;font-size:14px;line-height:1.3}
+.plate.on{background:var(--paper);color:var(--ink);box-shadow:0 0 0 3px var(--brass)}
+.plate .n{display:flex;align-items:center;gap:6px;font-weight:800;font-size:24px;line-height:1.15}
+.plate i{font-style:normal}.plate svg{width:14px;height:18px;fill:currentColor}
+.split .plate{position:fixed;transform:translateX(-50%);display:flex;align-items:center;gap:10px;box-shadow:none}
+.split .plate .n{font-size:18px}
+#msg:empty{visibility:hidden}
+#msg{text-wrap:balance;width:fit-content;max-width:min(330px,100%);margin:14px auto 0;padding:8px 14px;border-radius:8px;background:#241811e0;font-weight:700;line-height:1.4}
 #msg.warn{background:var(--red);color:#fff}
 #lever{position:fixed;right:max(14px,calc(50% - 300px));bottom:calc(14px + var(--sb));width:112px;height:min(31vh,280px);display:none;flex-direction:column;align-items:center;gap:6px;touch-action:none;cursor:grab;outline:0}
 .lefty #lever{right:auto;left:max(14px,calc(50% - 300px))}
 [data-view=play] #lever{display:flex}
 #lever.off{opacity:.45}
-.off-hide #lever,.off-hide #way,.off-hide #msg{display:none!important}
+.split #lever,.split #msg{display:none!important}
 .cap{font-size:14px;font-weight:800;line-height:1.15;text-align:center;text-shadow:0 1px 4px #000,0 0 3px #000}
 #slot{position:relative;flex:1;width:64px;border-radius:14px;background:linear-gradient(90deg,#8b6420,#e8bd62 30%,#b98a3a 75%,#7d5a1d);box-shadow:0 5px 14px #0009}
 #slot:before{content:"";position:absolute;inset:12px 25px;border-radius:8px;background:linear-gradient(#5e7a56,#241811 42%,#241811 58%,#a33a28)}

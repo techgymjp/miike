@@ -23,3 +23,13 @@ const [p, sec] = at(205); console.log('205mで制動 → 停止', p.toFixed(2), 
 assert.equal(Object.keys(LANGS).length, 20);
 for (const [k, n] of sizes()) { assert.equal(n, KEYS.length, `${k}: ${n}`); const d = dict(k); for (const q of KEYS) assert(d[q], `${k}.${q}`); assert(d.post.includes('{g}'), k); }
 console.log('OK');
+// 5. 人数の重さ：全力→全制動で0に合わせるための制動開始位置が、はっきり変わる
+const need = (d, u) => { let lo = 60, hi = 262; for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2, s = new Sim(); s.reset(1, d, u); let t = 0; while (t++ < 20000 && !s.stopped) { s.lever = s.s < m ? 1 : -1; s.update(1 / 240); } (s.s < T.depth && !s.safety) ? lo = m : hi = m; } return T.depth - lo; };
+const table = Object.fromEntries([[12, 12], [3, 3], [25, 25], [25, 3], [3, 25]].map(([d, u]) => [`下り${d} 上り${u}`, +need(d, u).toFixed(1)]));
+console.log('終点の何m手前でブレーキか', table);
+assert(table['下り25 上り25'] > table['下り3 上り3'] + 8); assert(table['下り25 上り3'] > table['下り3 上り25'] + 8);
+for (const [d, u] of [[25, 2], [2, 25], [25, 25], [2, 2]]) {
+  for (const f of [() => 1, s => s.s < 200 ? 1 : 0, s => s.s < 262 ? .5 : 0]) { const s = new Sim(); s.reset(1, d, u); run(s, f, 200); assert(s.stopped && s.s <= T.depth + T.overrun + 1e-6, `${d}/${u} ${s.s} ${s.v}`); }
+  for (const off of [-.6, 1.5, -20]) { const s = new Sim(); s.reset(1, d, u); s.s = T.depth + off; s.beginFix(); const a = s.s; run(s, k => Math.abs(k.s - a) < .2 ? 1 : -1); assert(Math.abs(s.s - T.depth) < Math.abs(off), `fix ${d}/${u} ${off} ${s.s}`); }
+}
+console.log('OK 段階2');

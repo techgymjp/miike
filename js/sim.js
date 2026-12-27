@@ -5,9 +5,14 @@ const STEP = 1 / 240;
 export class Sim {
   constructor() { this.reset(1); }
 
-  // way: 1 = 下り, -1 = 上り
-  reset(way) {
+  // way: 針が示すカゴ。1 = 下り, -1 = 上り。down, up: それぞれのカゴの人数
+  reset(way, down = T.baseCrew / 2, up = T.baseCrew / 2) {
     this.way = way;
+    const mass = n => 2 * T.cageMass + T.drumMass + n * T.personMass;
+    this.ease = mass(T.baseCrew) / mass(down + up);   // 重いほど小さい：加速もブレーキも鈍る
+    // 下りのカゴが重いと勢いがつき、上りのカゴが重いと勢いが落ちる
+    this.pull = (down - up) * T.personMass * 9.8 / mass(down + up) * T.balance;
+    this.fixing = false;
     this.s = 0;            // 出発点から進んだ距離
     this.v = 0;            // 速さ（進む向きが正）
     this.dir = 1;          // 位置直しで戻る時だけ -1
@@ -30,6 +35,7 @@ export class Sim {
   // 位置直し。向きは終点の側へ自動で決まる
   beginFix() {
     const d = T.depth - this.s;
+    this.fixing = true;
     this.dir = d >= 0 ? 1 : -1;
     this.vmax = Math.min(T.maxSpeed, Math.max(T.fixSpeedMin, T.fixSpeedK * Math.sqrt(Math.abs(d))));
     this.accel = Math.min(T.accel, this.vmax / 1.2);
@@ -58,9 +64,13 @@ export class Sim {
     let a;
     if (this.safety) a = -T.safetyBrake;
     else {
-      a = -this.air * T.brake;
-      if (push > 0 && this.v < this.vmax) a += push * this.accel * (1 - 0.6 * this.v / this.vmax);
-      else a -= T.coastDrag + T.coastDragSpeed * this.v;
+      const g = this.pull * this.dir;
+      a = -this.air * T.brake * this.ease;
+      if (push > 0) {
+        a += push * this.accel * this.ease * (1 - 0.6 * this.v / this.vmax);
+        a += this.fixing ? Math.max(0, g) : g;        // 位置直しでは、機械が重さに負けない
+      } else a += g - T.coastDrag - T.coastDragSpeed * this.v;
+      if (this.v === 0 && push === 0) a = 0;          // 止まったら歯止めがかかり、勝手に動かない
     }
     this.v = Math.min(this.vmax, Math.max(0, this.v + a * h));
     this.s += this.dir * this.v * h;

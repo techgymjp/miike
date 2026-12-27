@@ -1,6 +1,6 @@
 // 乗り場（坑底と坑口）：扉・段差・歩いて出る人
 import * as THREE from '../vendor/three.module.min.js';
-import { Kit, brick } from './kit.js';
+import { Kit, brick, lambert } from './kit.js';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
@@ -25,7 +25,21 @@ function buildPerson(coat, pants, skin, scarf) {
   return { g, armL, armR, legs };
 }
 
-export function buildLanding() {
+// 奥に立つ人たち。1つの形にまとめ、何人いても1回で描く
+function standing() {
+  const { g } = buildPerson('#5f6458', '#403f3a', '#d9a27c', '#d8ccb0'), out = { position: [], normal: [], color: [] };
+  g.updateMatrixWorld(true);
+  g.traverse(m => {
+    if (!m.geometry?.attributes.color) return;
+    const q = m.geometry.clone().applyMatrix4(m.matrixWorld);
+    for (const k in out) for (const v of q.attributes[k].array) out[k].push(v);
+  });
+  const geo = new THREE.BufferGeometry();
+  for (const k in out) geo.setAttribute(k, new THREE.Float32BufferAttribute(out[k], 3));
+  return geo;
+}
+
+export function buildLanding(pit) {
   const scene = new THREE.Scene();
   const hemi = new THREE.HemisphereLight('#fff', '#443', 1); scene.add(hemi);
   const sun = new THREE.DirectionalLight('#ffe2b0', 1); sun.position.set(3, 5, 6); scene.add(sun);
@@ -72,13 +86,16 @@ export function buildLanding() {
   const S = '#d9a27c';
   const people = [['#5c6a72', '#3d4348', S, '#e7dfcd'], ['#7a6a4c', '#4a4132', '#c98f68', '#a8432f'], ['#4e5d4e', '#38403a', S, '#e7dfcd'], ['#6b5560', '#40383f', '#c98f68', '#d8b45a']].map(a => buildPerson(...a));
   people.forEach(p => scene.add(p.g));
-  const START = [[-.42, -.5], [.38, -.75], [-.3, -1.35], [.42, -1.6]];
+  const START = [[-.42, -.42], [.38, -.5], [0, -.62], [.75, -.72]];
+  const crowd = new THREE.InstancedMesh(standing(), lambert, 21); crowd.frustumCulled = false; cage.add(crowd);
+  const at = new THREE.Matrix4(), spot = i => [-.76 + (i % 5) * .38 + (Math.floor(i / 5) % 2) * .03, -1.02 - Math.floor(i / 5) * .27];
+  let rest = 0, total = 0; // 手前の人ほど後ろの番号にして、手前から順に出す
 
   const camera = new THREE.PerspectiveCamera(50, .5, .05, 40);
-  const near = [new THREE.Vector3(1.2, .62, 1.75), new THREE.Vector3(.12, .2, -.1)];
-  const far = [new THREE.Vector3(1.75, 1.75, 4.9), new THREE.Vector3(-.12, .35, -.2)];
+  const near = [new THREE.Vector3(1.15, .62, 1.7), new THREE.Vector3(.08, .3, -.1)];
+  const far = [new THREE.Vector3(1.45, 1.5, 3.7), new THREE.Vector3(-.1, .86, -.2)];
   const look = new THREE.Vector3();
-  let gap = 0, band = 1, st = [], aspect = .5, onStep = () => {};
+  let lampZ = -.42, gap = 0, band = 1, st = [], aspect = .5, onStep = () => {};
 
   function pose(p, s, dt) {
     const near = Math.abs(s.z - .02);
@@ -101,15 +118,19 @@ export function buildLanding() {
   return {
     scene, camera,
     set stepSound(f) { onStep = f; },
-    resize(a) { aspect = a; camera.aspect = a; camera.fov = a < .5 ? Math.min(66, 50 * .5 / a) : 50; camera.updateProjectionMatrix(); },
-    prepare(way, g, b) {
+    resize(a) { aspect = a; camera.aspect = a; camera.fov = a < .85 ? Math.min(70, 50 * .85 / a) : 50; camera.updateProjectionMatrix(); },
+    // n: このカゴの人数。手前の4人が歩き、出るたびに奥の人が続く
+    prepare(n, g, b) {
       gap = g; band = b; cage.position.y = g;
-      const pit = way > 0;
       scene.background = new THREE.Color(pit ? '#0a0807' : '#8fb0bd');
       hemi.color.set(pit ? '#b9a48a' : '#fff4dd'); hemi.groundColor.set(pit ? '#1c1512' : '#8a7a68');
       hemi.intensity = pit ? .75 : 2; sun.intensity = pit ? .45 : 2.2; headlamp.intensity = pit ? 11 : 1.5;
       st = START.map(([x, z], i) => ({ x: b === 3 && i ? [0, .42, .12, .45][i] : x, z, ph: i * 1.3, move: 0, face: 0, lead: i % 2, reach: 0, reachR: i % 2 === 0, wait: i * (b === 3 ? .85 : .5), pause: b === 3 ? .4 : 0, done: false }));
       people.forEach((p, i) => { p.g.rotation.y = 0; p.g.visible = true; pose(p, st[i], 0); });
+      people.forEach((p, i) => { if (i >= n) { p.g.visible = false; st[i].out = true; } });
+      rest = total = crowd.count = Math.max(0, n - 4);
+      for (let i = 0; i < rest; i++) { const [x, z] = spot(total - 1 - i); crowd.setMatrixAt(i, at.makeRotationY(((i * 7) % 5 - 2) * .07).setPosition(x, 0, z)); }
+      crowd.instanceMatrix.needsUpdate = true;
       this.update(0, 0, 0, 0);
     },
     // open: 扉の開き 0〜1, pull: カメラを引く 0〜1, walk: 歩き始めてからの秒（0なら立っている）
@@ -119,6 +140,7 @@ export function buildLanding() {
       look.lerpVectors(near[1], far[1], pull); camera.lookAt(look);
       st.forEach((s, i) => {
         const p = people[i];
+        if (s.out) return;
         if (walk > 0) {
           let v = walk > s.wait ? 1.15 : 0;
           const helper = band === 3 && i === 0;
@@ -127,7 +149,7 @@ export function buildLanding() {
           if (s.pause > 0 && s.z > -.28) { s.pause -= dt; v = 0; }      // 「おっと」と立ち止まる
           if (helper && s.z > .5 && !s.done) {                         // 先に出た人が手を貸す
             v = 0; s.face = 2.3; s.reachR = false; s.reach = Math.min(1, s.reach + dt * 3);
-            if (st.every((o, j) => !j || o.z > .45)) { s.done = true; s.reach = 0; }
+            if (!rest && st.every((o, j) => !j || o.out || o.z > .45)) { s.done = true; s.reach = 0; }
           }
           if (band === 3 && !helper) { const c = s.z > -.3 && s.z < .4; s.reachR = true; s.reach = clamp(s.reach + (c ? dt * 5 : -dt * 4)); }
           const turn = smooth(.55, 1.1, s.z);
@@ -137,11 +159,17 @@ export function buildLanding() {
           if (helper && !s.done && s.z > .1 && s.z < .5) s.x -= v * dt * .9; // 脇へよけて待つ
           const before = Math.floor(s.ph / Math.PI); s.ph += v * dt * 5.6;
           if (Math.floor(s.ph / Math.PI) !== before && s.z < 2.6) onStep();
-          if (s.x < -5) p.g.visible = false;
+          if (s.x < -2.6) {
+            if (!rest) { s.out = true; p.g.visible = false; return; }
+            rest--; crowd.count = rest;                                  // 奥の人が続いて出る
+            const [x, z] = spot(total - 1 - rest);
+            Object.assign(s, { x, z, face: 0, move: 0, reach: 0, wait: 0, pause: band === 3 ? .4 : 0 }); p.g.rotation.y = 0;
+          }
         }
         pose(p, s, dt);
       });
-      const h = st[0]; headlamp.position.set(h.x + .2 + Math.sin(h.ph) * .1, gap + 1.75 + Math.cos(h.ph * 2) * .05, Math.max(h.z, -.5) + .75);
+      const h = st.find(s => !s.out) || st[0]; if (walk > 0) lampZ += (Math.max(h.z, -.5) - lampZ) * Math.min(1, dt * 3); else lampZ = -.42;
+      headlamp.position.set(-.2 + Math.sin(h.ph) * .1, gap + 1.75 + Math.cos(h.ph * 2) * .05, lampZ + .75);
     },
   };
 }

@@ -31,14 +31,35 @@ $('lang').onchange = e => { setLang(e.target.value); store.set('lang', lang); };
 const phone = matchMedia('(pointer:coarse)').matches;
 const renderer = new THREE.WebGLRenderer({ canvas: $('view'), antialias: true, powerPreference: 'high-performance' });
 let ratio = Math.min(devicePixelRatio || 1, phone ? 1.5 : 2);
-const room = buildRoom(), landing = buildLanding();
-landing.stepSound = () => audio.play('step', .3 + Math.random() * .15, .9 + Math.random() * .25);
+// 坑口（上）と坑底（下）。2台は同時に止まるので、同時に見せる
+const room = buildRoom(), top = buildLanding(false), pit = buildLanding(true);
+top.stepSound = pit.stepSound = () => audio.play('step', .2 + Math.random() * .12, .9 + Math.random() * .25);
+renderer.autoClear = false;
+let laid = -1, panel = 0; // panel: 結果の札が占める高さ（0〜1で動く）
 function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setPixelRatio(ratio); renderer.setSize(w, h, false);
-  room.resize(w / h); landing.resize(w / h);
+  room.resize(w / h); laid = -1;
 }
 addEventListener('resize', resize); resize();
+// 縦長なら上下、横長なら左右に2つの場面を並べる
+function drawLandings() {
+  const w = innerWidth, h = innerHeight, wide = w > h;
+  const H = wide ? h : Math.round(h - $('result').offsetHeight * panel * panel * (3 - 2 * panel));
+  const vw = wide ? w / 2 - 2 : w, vh = wide ? h : H / 2 - 2;
+  if (laid !== H) {
+    laid = H; top.resize(vw / vh); pit.resize(vw / vh);
+    $('pUp').style.cssText = `top:calc(10px + var(--st));left:${wide ? 25 : 50}%`;
+    $('pDown').style.cssText = wide ? 'top:10px;left:75%' : `top:${H / 2 + 10}px;left:50%`;
+  }
+  renderer.setScissorTest(false); renderer.setClearColor(0); renderer.clear();
+  renderer.setScissorTest(true);
+  for (const [s, x, y] of wide ? [[top, 0, 0], [pit, w / 2 + 2, 0]] : [[top, 0, h - vh], [pit, 0, h - H]]) {
+    renderer.setViewport(x, y, vw, vh); renderer.setScissor(x, y, vw, vh); renderer.render(s.scene, s.camera);
+  }
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h);
+}
+const both = (...a) => { top.update(...a); pit.update(...a); };
 
 // ---- レバー ----
 const sim = new Sim();
@@ -76,16 +97,27 @@ const say = (text = '', warn = false) => { $('msg').textContent = text; $('msg')
 const cm = m => `${(Math.abs(m) * 100).toFixed(1)} ${t.cm}`;
 const allowLever = on => { allow = on; L.classList.toggle('off', !on); };
 
+// 人数の決め方。はじめの4回で、重さとつり合いの違いを順に見せる
+const LOADS = [[12, 12], [25, 24], [22, 3], [3, 22]], rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const kinds = [() => [rnd(2, 5), rnd(2, 5)], () => [rnd(22, 25), rnd(22, 25)], () => [rnd(19, 25), rnd(2, 6)], () => [rnd(2, 6), rnd(19, 25)], () => [rnd(8, 17), rnd(8, 17)]];
+let load = LOADS[0], kind = -1;
+function newLoad() {
+  if (runs < LOADS.length) { load = LOADS[runs]; return; }
+  let k; do k = rnd(0, kinds.length - 1); while (k === kind);
+  kind = k; load = kinds[k]();
+}
+function unsplit() { body.classList.remove('split'); $('pUp').style.cssText = $('pDown').style.cssText = ''; panel = 0; laid = -1; }
+
 function begin(w) {
-  way = w; fixed = false; braking = false; sim.reset(way);
-  body.classList.remove('off-hide'); $('result').hidden = true; $('cut').style.opacity = 0;
-  $('way').textContent = way > 0 ? `↓ ${t.down}` : `↑ ${t.up}`;
+  way = w; fixed = false; braking = false; sim.reset(way, ...load);
+  unsplit(); $('result').hidden = true; $('cut').style.opacity = 0;
+  for (const [id, n, on] of [['pDown', load[0], way > 0], ['pUp', load[1], way < 0]]) { $(id).querySelector('i').textContent = n; $(id).classList.toggle('on', on); }
   say(); allowLever(false); audio.pit(false); slotH = 0; go('bell');
 }
-function next() { if (mode !== 'result') return; runs++; begin(-way); }
+function next() { if (mode !== 'result') return; runs++; newLoad(); begin(-way); }
 function toTitle() {
   audio.machine(0, 0, 0, false); audio.pit(false); allowLever(false);
-  body.classList.remove('off-hide'); $('result').hidden = true; $('cut').style.opacity = 0;
+  unsplit(); $('result').hidden = true; $('cut').style.opacity = 0;
   body.dataset.view = 'title'; $('title').hidden = false; sim.reset(1); go('title');
 }
 function showResult() {
@@ -120,15 +152,15 @@ function update(dt) {
     if (clock > 2.4) begin(way);
   } else if (mode === 'quiet') {
     if (clock > T.silence) {
-      if (!grade) { fixed = true; audio.bell(1); say(t.fix, true); sim.beginFix(); allowLever(true); go('run'); }
-      else { $('cut').style.opacity = Math.min(1, (clock - T.silence) / .2); if (clock > T.silence + .25) { body.classList.add('off-hide'); landing.prepare(way, gap, grade); go('door'); } }
+      if (!grade) { fixed = true; audio.bell(1); sim.beginFix(); say(`${sim.dir * way > 0 ? '↓' : '↑'} ${t.fix}`, true); allowLever(true); go('run'); }
+      else { $('cut').style.opacity = Math.min(1, (clock - T.silence) / .2); if (clock > T.silence + .25) { body.classList.add('split'); const g = T.depth - sim.s; pit.prepare(load[0], g, grade); top.prepare(load[1], -g, grade); go('door'); } }
     }
   } else if (mode === 'door') {
     $('cut').style.opacity = Math.max(0, 1 - clock / .25);
     if (clock - dt <= .1 && clock > .1) audio.pit(true);
     const o = Math.max(0, clock - T.doorWait), open = Math.min(1, o / T.doorOpen);
     if (o > 0 && o - dt <= 0) { audio.play('clunk', .55); audio.play('gate', .6, 1.3 / T.doorOpen, .05); }
-    landing.update(dt, open * open * (3 - 2 * open), 0, 0);
+    both(dt, open * open * (3 - 2 * open), 0, 0);
     if (open >= 1) {
       if (!fixed) clean++;
       if (Math.abs(gap) < best) { best = Math.abs(gap); store.set('best', best); }
@@ -138,7 +170,8 @@ function update(dt) {
   if (mode === 'walk' || mode === 'result') {
     walk = mode === 'walk' ? clock : walk + dt;
     const p = Math.min(1, Math.max(0, walk - .5) / 1.6);
-    landing.update(dt, 1, p * p * (3 - 2 * p), Math.max(.001, walk - .15));
+    if (mode === 'result') panel = Math.min(1, panel + dt * 2.5);
+    both(dt, 1, p * p * (3 - 2 * p), Math.max(.001, walk - .15));
     if (mode === 'walk' && clock > T.resultWait) showResult();
   }
   if (mode === 'bell' || mode === 'run' || mode === 'quiet' || mode === 'safety')
@@ -156,8 +189,7 @@ function frame(now) {
   last = now;
   const dt = Math.min(.05, raw);
   drawLever(dt); update(dt);
-  const s = inLanding() ? landing : room;
-  renderer.render(s.scene, s.camera);
+  if (inLanding()) drawLandings(); else { renderer.clear(); renderer.render(room.scene, room.camera); }
   // 重い端末では解像度を1段ずつ下げる
   if (mode === 'run' && raw < .2) {
     spent += raw; if (++frames === 45) {
@@ -169,7 +201,7 @@ function frame(now) {
 
 // ---- 画面の部品 ----
 function play() {
-  audio.start(); $('title').hidden = true; body.dataset.view = 'play'; clean = 0; runs = 0; begin(1);
+  audio.start(); $('title').hidden = true; body.dataset.view = 'play'; clean = 0; runs = 0; newLoad(); begin(1);
 }
 $('start').onclick = () => { if (ready) play(); };
 $('howto').onclick = () => { $('title').hidden = true; $('help').hidden = false; $('help').scrollTop = 0; body.dataset.view = 'help'; };
@@ -191,9 +223,9 @@ $('share').onclick = async () => {
 document.addEventListener('visibilitychange', () => { audio.sleep(document.hidden); lever = key = 0; dragging = null; });
 
 // ---- 準備：音を作り終え、両方の場面を1度描いてから始められるようにする ----
-if (params.has('test')) window.__game = { sim, get mode() { return mode; }, get ratio() { return ratio; }, get gap() { return gap; }, renderer, T, landing, shareText };
-landing.prepare(1, 0, 1); room.show(0);
-renderer.render(landing.scene, landing.camera); renderer.render(room.scene, room.camera);
+if (params.has('test')) window.__game = { sim, get mode() { return mode; }, get ratio() { return ratio; }, get gap() { return gap; }, renderer, T, get load() { return load; }, set load(v) { load = v; }, begin, shareText };
+top.prepare(25, 0, 1); pit.prepare(25, 0, 1); room.show(0);
+drawLandings(); unsplit(); renderer.render(room.scene, room.camera);
 requestAnimationFrame(frame);
 audio.load(p => { $('bar').style.transform = `scaleX(${p})`; }).then(() => {
   ready = true; $('start').disabled = false; $('start').lastElementChild.dataset.t = 'start'; $('start').lastElementChild.textContent = t.start;
