@@ -119,7 +119,7 @@ export function headShape(o) {
 }
 // 顔の絵。横は角度、縦は高さに合わせる
 export function facePaint(o) {
-  const { skin, age = .4, beard = .5, brow = '#1d1613', hair = '#1b1512', lip = '#9c5a48', moustache, soot = .5, seed = 1 } = o, W = 512, H = 384;
+  const { skin, age = .4, beard = .5, brow = '#1d1613', hair = '#1b1512', lip = '#9c5a48', moustache, soot = .5, seed = 1, smile = 0 } = o, W = 512, H = 384;
   const X = x => W / 2 + x * 1400, Y = y => H * (1 - (y + .13) / .26);
   let s = seed * 97; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
   return tex(W, H, g => {
@@ -138,8 +138,8 @@ export function facePaint(o) {
     // ひげの剃りあと
     if (beard) for (let i = 0; i < 3200; i++) { const x = (rnd() - .5) * .17, y = -.04 - rnd() * .085, k = Math.hypot(x / .085, (y + .03) / .1); if (rnd() > ease(1.05, .8, k) || Math.abs(x) < .03 && y > -.043 || k > 1.05 || Math.abs(x) > .035 && y > -.055 + (.075 - Math.abs(x)) * .1) continue; g.globalAlpha = beard * (.2 + rnd() * .5); g.fillStyle = '#2b2422'; g.fillRect(X(x), Y(y), 1.4, 1.9); }
     // くちびる
-    g.globalAlpha = .8; g.fillStyle = lip; g.beginPath(); g.moveTo(X(-.024), Y(-.0612)); g.quadraticCurveTo(X(-.008), Y(-.052), X(0), Y(-.0555)); g.quadraticCurveTo(X(.008), Y(-.052), X(.024), Y(-.0612)); g.quadraticCurveTo(X(0), Y(-.0755), X(-.024), Y(-.0612)); g.fill();
-    line([-.026, -.0608, 0, -.0632, .026, -.0608], 2.2, '#3d1712', .85); spot(0, -.0675, .012, .003, '#e0a592', .35);
+    g.globalAlpha = .8; g.fillStyle = lip; g.beginPath(); g.moveTo(X(-.024), Y(-.0612 + smile * .0042)); g.quadraticCurveTo(X(-.008), Y(-.052), X(0), Y(-.0555)); g.quadraticCurveTo(X(.008), Y(-.052), X(.024), Y(-.0612 + smile * .0042)); g.quadraticCurveTo(X(0), Y(-.0755), X(-.024), Y(-.0612 + smile * .0042)); g.fill();
+    line([-.026, -.0608 + smile * .0052, 0, -.0632 - smile * .004, .026, -.0608 + smile * .0052], 2.2, '#3d1712', .85); if (smile) for (const m of [-1, 1]) { line([m * .017, -.036, m * .034, -.044, m * .034, -.062], 2.6, '#6a3524', smile * .35); for (let i = 0; i < 2; i++) line([m * .049, .006 - i * .005, m * .056, .004 - i * .007, m * .062, .005 - i * .01], 1.3, '#5c2f20', smile * .35); } spot(0, -.0675, .012, .003, '#e0a592', .35);
     // 毛穴とむら
     for (let i = 0; i < 1800; i++) { g.globalAlpha = .05 + rnd() * .08; g.fillStyle = rnd() < .5 ? '#ffd9b8' : '#53291b'; g.fillRect(rnd() * W, rnd() * H, 2, 2); }
     // 炭じんの薄い汚れ
@@ -149,6 +149,7 @@ export function facePaint(o) {
     for (const m of [-1, 1]) strands(190, () => { const q = rnd(), x = .012 + q * .037, y = .0265 + Math.sin(Math.min(1, q * 1.5) * 1.5) * .0065 - ease(.6, 1, q) * .006 + (rnd() - .5) * .006 * (1 - q * .6); return [m * x, y, m * (.004 + rnd() * .003), .002 - q * .003]; }, brow);
     if (moustache) for (const m of [-1, 1]) strands(420, () => { const q = rnd(), x = q * .03; return [m * x, -.043 - q * .007 - rnd() * .009, m * (.002 + rnd() * .004), -.004]; }, rnd() < .5 ? '#d9d4c8' : moustache);
     g.globalAlpha = 1; // 横と後ろの髪（角度が大きい所）
+    for (const m of [-1, 1]) for (let i = 0; i < 100; i++) { const q = i / 100, lo = .006 + ease(.0, .12, q) * -.02 + ease(.14, .3, q) * .026 - ease(.42, .75, q) * .095; g.globalAlpha = .86 * ease(0, .08, q); g.fillStyle = hair; g.fillRect(W / 2 + m * (W * .29 + q * W * .215) - 1, Y(.12), 2.4, Y(lo) - Y(.12)); } // 地の色を先に塗り、肌が透けないようにする
     for (const m of [-1, 1]) for (let i = 0; i < 1500; i++) { const q = rnd(), x = W / 2 + m * (W * .29 + q * W * .215), lo = -.004 + ease(.0, .12, q) * -.02 + ease(.14, .3, q) * .026 - ease(.42, .75, q) * .095; g.globalAlpha = .5 + rnd() * .5; g.strokeStyle = rnd() < .3 ? '#4a3c34' : hair; g.lineWidth = 2.1; const y = lo + rnd() * (.12 - lo); g.beginPath(); g.moveTo(x, Y(y)); g.lineTo(x + (rnd() - .5) * 3, Y(y) + 8); g.stroke(); }
     g.globalAlpha = 1;
   });

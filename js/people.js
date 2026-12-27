@@ -1,7 +1,7 @@
 // 働く人。顔なじみの6人（名前と癖）と、そのほかの人。実在の人には似せず、すべて架空の顔
 import * as THREE from '../vendor/three.module.min.js';
 import { Shape, headShape, facePaint, cloth, gloss, noise, ease } from './body.js';
-const TAU = Math.PI * 2, lensMat = new THREE.MeshBasicMaterial({ color: '#fff3c4' });
+const TAU = Math.PI * 2, hairMat = new THREE.MeshPhongMaterial({ vertexColors: true, specular: '#2c2620', shininess: 14 }), lensMat = new THREE.MeshBasicMaterial({ color: '#fff3c4' });
 
 // o.low: 奥に立つ人用の軽い形。顔の絵を使わず、1つにまとめられる
 const made = new Map(); // 同じ人を2つの乗り場に出す時は、形と絵を使い回す
@@ -29,7 +29,7 @@ function sculpt(coat, pants, skin, scarf, o = {}) {
     body.box(.026, .44, .006, coat, 0, 1.13, .1245 * Math.max(1, wide * .97));
     for (let i = 0; i < 4; i++) body.cyl(.0075, .006, '#2a2420', 0, .98 + i * .1, .1295 * Math.max(1, wide * .98), Math.PI / 2, 0, 0, 10);
     const dark = '#' + new THREE.Color(coat).multiplyScalar(.72).getHexString();
-    for (const m of [-1, 1]) body.box(.082, .092, .012, coat, m * .087, 1.175, .108 * Math.max(1, wide * .96), -.02, m * .36, 0).box(.086, .03, .016, dark, m * .087, 1.215, .108 * Math.max(1, wide * .96), -.02, m * .36, 0);
+    for (const m of [-1, 1]) body.box(.082, .092, .012, coat, m * .087, 1.175, .1115 * Math.max(1, wide * .96), -.02, m * .36, 0).box(.086, .03, .016, dark, m * .087, 1.215, .1125 * Math.max(1, wide * .96), -.02, m * .36, 0);
     // えり
     for (const m of [-1, 1]) body.tube([[m * .058, 1.44, -.035], [m * .07, 1.425, .025], [m * .05, 1.385, .08], [m * .018, 1.352, .108]], v => .017 * (1 - .4 * v), 8, 10, dark, { wide: .5 });
   }
@@ -43,9 +43,10 @@ function sculpt(coat, pants, skin, scarf, o = {}) {
 
   // 頭と帽子
   const head = new THREE.Group(); head.position.set(0, 1.546, .012); g.add(head);
-  const F = headShape(o), hat = o.hat || '#6a675a', bits = new Shape(), face = new Shape();
-  const shade = (u, v, p) => p.z > .02 ? 1 - .45 * Math.exp(-(((Math.abs(p.x) - .031) / .015) ** 2) - ((p.y - .008) / .009) ** 2) - .35 * Math.exp(-((p.x / .02) ** 2) - ((p.y + .0615) / .005) ** 2) : p.y > -.03 ? .22 : .8;
-  if (low) face.grid(20, 16, F, skin, shade); else face.grid(46, 36, F, '#ffffff', null, (u, v, p) => [u, (p.y + .13) / .26]);
+  const F = headShape(o), hat = o.hat || '#6a675a', bits = new Shape(), cap = new Shape(), strap = new Shape(), face = new Shape();
+  if (o.head) head.scale.set(...o.head);
+  const shade = (u, v, p) => p.z > .02 ? 1 - .8 * Math.exp(-(((Math.abs(p.x) - .031) / .013) ** 2) - ((p.y - .009) / .0085) ** 2) - .35 * Math.exp(-((p.x / .02) ** 2) - ((p.y + .0615) / .005) ** 2) : p.y > -.03 ? .22 : .8;
+  if (low) face.grid(32, 24, F, skin, shade); else face.grid(46, 36, F, '#ffffff', null, (u, v, p) => [u, (p.y + .13) / .26]);
   head.add(face.mesh(low ? cloth : new THREE.MeshPhongMaterial({ map: facePaint({ skin, ...o }), specular: '#33241c', shininess: 16 })));
   if (!low) for (const m of [-1, 1]) {
     const x = m * .0315, y = .008, z = F(.5 + .5 * Math.sin(m * .17), .5 + .0215).z - .009, S = (r, a, b) => new THREE.SphereGeometry(r, 16, 6, 0, TAU, a, b);
@@ -60,24 +61,39 @@ function sculpt(coat, pants, skin, scarf, o = {}) {
     if (o.glasses) bits.geo(new THREE.TorusGeometry(.0205, .0016, 6, 24), '#15110f', x * 1.03, .004, .094).tube([[m * .053, .006, .092], [m * .076, .01, .045], [m * .08, .012, -.015]], .0016, 6, 8, '#15110f').tube([[0, .009, .1025], [m * .0115, .006, .095]], .0015, 6, 4, '#15110f', { ref: new THREE.Vector3(0, 1, 0) });
   }
   if (o.hairUp) bits.blob(0, -.03, -.082, .06, .062, .038, '#1c1512', { nu: 18, nv: 12, paint: (u, v) => .7 + noise(u * 40, v * 2, 40) * .9 }).blob(0, -.085, -.088, .036, .034, .034, '#1c1512', { nu: 16, nv: 10, paint: (u, v) => .7 + noise(u * 30, v * 2, 30) * .9 });
+  const cover = new THREE.Group(); head.add(cover); // 帽子は、休む時に脱げるように分ける
   // 保安帽：つば、中央のうね、あごひも、灯とコード
   const hy = .05;
-  bits.grid(q(32), q(12), (u, v) => {
+  cap.grid(q(32), q(12), (u, v) => {
     const a = u * TAU, t = v * Math.PI / 2, r = Math.cos(t) ** .8, x = Math.sin(a) * r, z = Math.cos(a) * r;
     return new THREE.Vector3(x * .093, hy + Math.sin(t) * .083 + .007 * Math.exp(-((x / .16) ** 2)) * Math.min(1, v * 3) + .003 * Math.exp(-(((Math.abs(x) - .42) / .1) ** 2)) * Math.min(1, v * 3), z * .115 - .004);
   }, hat, (u, v) => .82 + noise(u * 12, v * 7, 12) * .28);
-  bits.grid(q(32), 6, (u, v) => { // つば。前が長い
+  cap.grid(q(32), 6, (u, v) => { // つば。前が長い
     const a = u * TAU, k = v < .5 ? 1 - v * 2 : v * 2 - 1, front = Math.max(0, Math.cos(a)) ** 2, out = .09 + k * (.011 + front * .016);
     return new THREE.Vector3(Math.sin(a) * out, hy + .004 - k * (.007 + front * .006) + (v < .5 ? -.003 : .002) * (1 - k * .6), Math.cos(a) * (out + .023) - .004);
   }, hat, () => .85);
   if (!low) {
-    for (const m of [-1, 1]) bits.tube([[m * .083, .05, .012], [m * .0785, -.02, .016], [m * .061, -.072, .024], [m * .03, -.108, .038], [0, -.1195, .044]], .0026, 6, 16, '#2b2620', { wide: 2.2, ref: new THREE.Vector3(m, -.3, 0) });
-    bits.box(.032, .036, .012, '#2a2a28', 0, .087, .11, -.25, 0, 0);
-    bits.tube([[.01, .102, .11], [.026, .13, .06], [.024, .1385, 0], [.016, .115, -.08], [.012, .05, -.126], [.012, -.02, -.128], [.02, -.1, -.115]], .0032, 6, 26, '#171513', { ref: new THREE.Vector3(1, 0, 0) });
+    for (const m of [-1, 1]) strap.tube([[m * .083, .05, .012], [m * .0785, -.02, .016], [m * .061, -.072, .024], [m * .03, -.108, .038], [0, -.1195, .044]], .0026, 6, 16, '#2b2620', { wide: 2.2, ref: new THREE.Vector3(m, -.3, 0) });
+    cap.box(.032, .036, .012, '#2a2a28', 0, .087, .11, -.25, 0, 0);
+    strap.tube([[.01, .102, .11], [.026, .13, .06], [.024, .1385, 0], [.016, .115, -.08], [.012, .05, -.126], [.012, -.02, -.128], [.02, -.1, -.115]], .0032, 6, 26, '#171513', { ref: new THREE.Vector3(1, 0, 0) });
   }
-  bits.cyl(.024, .03, '#3a3936', 0, .089, .124, Math.PI / 2 - .1, 0, 0, low ? 8 : 22).cyl(.0262, .007, '#a3946c', 0, .0875, .139, Math.PI / 2 - .1, 0, 0, low ? 8 : 22);
-  if (low) bits.cyl(.021, .003, '#fff6cf', 0, .087, .1435, Math.PI / 2 - .1, 0, 0, 8);
-  else { const lens = new THREE.Mesh(new THREE.CircleGeometry(.0215, 20), lensMat); lens.position.set(0, .0872, .1432); lens.rotation.x = -.1; head.add(lens); }
+  cap.cyl(.024, .03, '#3a3936', 0, .089, .124, Math.PI / 2 - .1, 0, 0, low ? 8 : 22).cyl(.0262, .007, '#a3946c', 0, .0875, .139, Math.PI / 2 - .1, 0, 0, low ? 8 : 22);
+  if (low) cap.cyl(.021, .003, '#fff6cf', 0, .087, .1435, Math.PI / 2 - .1, 0, 0, 8);
+  else { const lens = new THREE.Mesh(new THREE.CircleGeometry(.0215, 20), lensMat); lens.position.set(0, .0872, .1432); lens.rotation.x = -.1; cover.add(lens); }
+  cover.add(cap.mesh(gloss)); const cord = low ? null : strap.mesh(gloss); if (cord) head.add(cord);
+  // 帽子を脱いだ時の髪。生えぎわから後ろへ流す
+  let hair = null;
+  if (o.style) {
+    const { line = .07, thick = .01, sweep = 0, thin = 0, bun, side = 0 } = o.style, sh = new Shape();
+    sh.grid(72, 22, (u, v) => {
+      const a = (u - .5) * TAU, k = Math.abs(a), low = line + (noise(u * 70, 3) - .5) * .009 * (k < 1.2 ? 1 : 0) + thin * .012 * Math.cos(a * 3) * (k < 1 ? 1 : 0) - ease(.75, 1.25, k) * (line - .018 + side) - ease(1.75, 2.4, k) * .085;
+      const y = low + (.1179 - low) * (1 - (1 - v) ** 1.6), p = F(.5 + .5 * Math.sin(a / 2), Math.acos(-y / .118) / Math.PI);
+      const lock = noise(u * 34 + v * 3 * sweep, v * 2.5, 1e6), d = thick * ease(0, .22, v) * (.72 + lock * .56) * (1 - thin * .5 * ease(.4, .9, v)) + .0012, q = Math.hypot(p.x / .0765, p.y / .118, p.z / .1) || 1;
+      return new THREE.Vector3(p.x + p.x / .0765 / q * d + sweep * .006 * v, p.y + p.y / .118 / q * d, p.z + p.z / .1 / q * d);
+    }, o.hair || '#1b1512', (u, v) => .55 + noise(u * 120 + v * 9 * sweep, v * 3, 1e6) * .95);
+    if (bun) sh.blob(0, .108, -.082, .04, .036, .04, o.hair, { nu: 24, nv: 14, paint: (u, v) => .5 + noise(u * 50 + v * 8, v * 3, 50) });
+    hair = sh.mesh(hairMat); hair.visible = false; head.add(hair);
+  }
   head.add(bits.mesh(gloss));
 
   // 腕：ひじで曲がる。手は指まで作る
@@ -114,7 +130,7 @@ function sculpt(coat, pants, skin, scarf, o = {}) {
   // 足もとの影
   if (!low) { const s = new THREE.Mesh(blotGeo, blotMat); s.position.y = .006; s.rotation.x = -Math.PI / 2; g.add(s); g.shadow = s; }
   const h = o.tall || 1; g.scale.setScalar(h);
-  return { g, head, armL, armR, legs, who: o.who || '', height: h };
+  return { g, head, cover, cord, hair, armL, armR, legs, who: o.who || '', height: h };
 }
 const blotGeo = new THREE.PlaneGeometry(.72, .72), blotMat = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 2, 32, 32, 32);
@@ -125,12 +141,12 @@ const blotGeo = new THREE.PlaneGeometry(.72, .72), blotMat = (() => {
 const S = '#d6a888', S2 = '#c4926f';
 export function familiarFaces() {
   const list = [
-    buildPerson('#54636f', '#343c44', S2, '#e4dccb', { who: 'gen', moustache: '#a8a296', brow: '#8e887c', hair: '#8b867c', towel: true, age: 1, beard: .5, jaw: 1.15, nose: 1.1, droop: .1, seed: 2 }), // 先に降りて手を貸す
-    buildPerson('#8c5a4e', '#463f3c', S, '#dcc692', { who: 'hana', hair: '#1b1512', hairUp: true, age: .1, beard: 0, jaw: .95, cheek: .7, nose: .82, lip: '#a85648', soot: .25, tall: .95, wide: .92, seed: 3 }),    // 手を振る
-    buildPerson('#777059', '#453e31', S2, '#5f7a5e', { who: 'goro', wide: 1.2, age: .5, beard: .9, jaw: 1.6, nose: 1.15, cheek: 1.6, seed: 5 }),                                             // あくびと伸び
-    buildPerson('#58685a', '#363c37', S, '#c2ad78', { who: 'tsune', tall: 1.07, wide: .96, age: .25, beard: .35, jaw: .95, nose: 1.05, seed: 7 }),                                           // 頭を下げてくぐる
-    buildPerson('#9a8156', '#4a443c', S, '#e4dccb', { who: 'masa', held: 'lunch', tall: .95, age: .1, beard: .15, jaw: .95, nose: .9, soot: .35, seed: 11 }),                                // 早足
-    buildPerson('#635b68', '#38343b', S2, '#c5cdbd', { who: 'shige', held: 'lamp', glasses: true, hair: '#5d5750', brow: '#4e4842', age: .75, beard: .4, jaw: .9, droop: .08, seed: 13 }),    // 足もとを確かめる
+    buildPerson('#54636f', '#343c44', S2, '#e4dccb', { who: 'gen', moustache: '#a8a296', brow: '#8e887c', hair: '#8b867c', towel: true, age: 1, beard: .6, jaw: 1.2, nose: 1.25, droop: .1, smile: .5, head: [1.03, 1.03, 1.02], style: { line: .088, thick: .006, thin: 1 }, seed: 2 }), // 先に降りて手を貸す
+    buildPerson('#8c5a4e', '#463f3c', S, '#dcc692', { who: 'hana', hair: '#2a1d16', hairUp: true, age: .1, beard: 0, jaw: .95, cheek: .7, nose: .82, lip: '#a85648', soot: .2, smile: 1, droop: .06, head: [.93, .94, .95], style: { line: .068, thick: .016, sweep: .6, bun: true, side: .03 }, tall: .95, wide: .92, seed: 3 }),    // 手を振る
+    buildPerson('#777059', '#453e31', S2, '#5f7a5e', { who: 'goro', wide: 1.2, age: .5, beard: 1, jaw: 1.8, nose: 1.3, cheek: 2, droop: .16, smile: .3, head: [1.12, .97, 1.05], seed: 5 }),                                             // あくびと伸び
+    buildPerson('#58685a', '#363c37', S, '#c2ad78', { who: 'tsune', tall: 1.07, wide: .96, age: .25, beard: .35, jaw: .85, nose: 1.2, cheek: .6, droop: .08, smile: .8, head: [.94, 1.07, .98], seed: 7 }),                                           // 頭を下げてくぐる
+    buildPerson('#9a8156', '#4a443c', S, '#e4dccb', { who: 'masa', held: 'lunch', tall: .95, age: .1, beard: .1, jaw: .95, nose: .85, soot: .4, droop: .02, smile: .4, head: [.98, .95, .97], style: { line: .052, thick: .017, sweep: 1 }, seed: 11 }),                                // 早足
+    buildPerson('#635b68', '#38343b', S2, '#c5cdbd', { who: 'shige', held: 'lamp', glasses: true, hair: '#5d5750', brow: '#4e4842', age: .75, beard: .4, jaw: .8, nose: 1.1, cheek: .5, droop: .2, head: [.95, 1.03, .98], seed: 13 }),    // 足もとを確かめる
   ];
   list.forEach(p => {
     const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64;

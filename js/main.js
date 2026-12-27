@@ -51,6 +51,10 @@ let ratio = fullRatio();
 const room = buildRoom(), top = buildLanding(false), pit = buildLanding(true), tea = buildTea();
 top.stepSound = pit.stepSound = () => audio.play('step', .2 + Math.random() * .12, .9 + Math.random() * .25);
 renderer.autoClear = false;
+// 影：軽くする設定では付けない。動きがゆっくりなお茶の場面は、影を3コマに1回だけ作り直す
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+const shade = on => { for (const s of [top, pit, tea]) s.shadows = on; };
+shade(!lite); let shadeN = 0;
 let laid = -1, panel = 0; // panel: 結果の札が占める高さ（0〜1で動く）
 function resize() {
   const w = innerWidth, h = innerHeight;
@@ -62,7 +66,8 @@ addEventListener('resize', resize); resize();
 function drawTea() {
   const w = innerWidth, h = innerHeight, H = Math.max(120, h - $('shift').offsetHeight + 14);
   if (laid !== H) { laid = H; tea.resize(w / H); }
-  renderer.setClearColor(0); renderer.clear(); renderer.setViewport(0, h - H, w, H); renderer.render(tea.scene, tea.camera); renderer.setViewport(0, 0, w, h);
+  renderer.shadowMap.autoUpdate = false; if (shadeN++ % 3 === 0 || clock < .1) renderer.shadowMap.needsUpdate = true;
+  renderer.setClearColor(0); renderer.clear(); renderer.setViewport(0, h - H, w, H); renderer.render(tea.scene, tea.camera); renderer.shadowMap.autoUpdate = true; renderer.setViewport(0, 0, w, h);
 }
 // 坑底を歩く人の1枚。描いた直後に写し取る
 function snapshot() {
@@ -90,10 +95,12 @@ function drawLandings() {
   }
   renderer.setScissorTest(false); renderer.setClearColor(0); renderer.clear();
   renderer.setScissorTest(true);
+  shadeN++; renderer.shadowMap.autoUpdate = false;
   for (const [s, x, y] of wide ? [[top, 0, 0], [pit, w / 2 + 2, 0]] : [[top, 0, h - vh], [pit, 0, h - H]]) {
+    if ((shadeN + (s === pit)) % 2 === 0 || mode !== 'walk' && mode !== 'result') renderer.shadowMap.needsUpdate = true; // 影は、上と下を1コマおきに作り直す
     renderer.setViewport(x, y, vw, vh); renderer.setScissor(x, y, vw, vh); renderer.render(s.scene, s.camera);
   }
-  renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h);
+  renderer.shadowMap.autoUpdate = true; renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h);
 }
 const both = (...a) => { if (!solo) top.update(...a); pit.update(...a); };
 let solo = null; // 今日の一往復をしている間だけ { date, goal, load, fixes }
@@ -420,7 +427,7 @@ function frame(now) {
     spent += raw; if (++frames === 45) {
       slow = spent / frames > (lite ? 1 / 24 : 1 / 45) ? slow + 1 : 0; frames = spent = 0;
       if (slow >= 2 && ratio > .8) { ratio = Math.max(.75, ratio * .8); slow = 0; resize(); }
-      else if (slow >= 2 && !lite && store.get('lite') === null) { lite = true; slow = 0; $('lite').checked = true; } // まだ重ければ、コマ数もそろえる
+      else if (slow >= 2 && !lite && store.get('lite') === null) { lite = true; slow = 0; shade(false); $('lite').checked = true; } // まだ重ければ、コマ数もそろえる
     }
   }
   if (mode === 'result') updateRedo(dt); playMusic();
@@ -452,7 +459,7 @@ $('lib').onclick = async () => {
 $('libBack').onclick = () => { $('room').hidden = true; $('title').hidden = false; body.dataset.view = 'title'; };
 // web-only:end
 $('lite').checked = lite;
-$('lite').onchange = e => { lite = e.target.checked; store.set('lite', lite ? 1 : 0); ratio = fullRatio(); resize(); };
+$('lite').onchange = e => { lite = e.target.checked; shade(!lite); store.set('lite', lite ? 1 : 0); ratio = fullRatio(); resize(); };
 markDone();
 $('back').onclick = () => withAd('title', () => { $('help').hidden = true; $('title').hidden = false; body.dataset.view = 'title'; });
 $('bow').onclick = () => { if (mode === 'bow') { $('bow').hidden = true; audio.play('bell', .3, .5); go('bowing'); } };
