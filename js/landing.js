@@ -105,7 +105,7 @@ export function buildLanding(pit) {
     let bow = 0;
     const stretch = p.who === 'goro' && s.t < s.wait ? smooth(0, .4, s.t) * (1 - smooth(s.wait - .3, s.wait, s.t)) : 0;
     if (stretch) { p.armL.rotation.set(-2.9 * stretch, 0, -.35 * stretch); p.armR.rotation.set(-2.9 * stretch, 0, .35 * stretch); p.armL.fore.rotation.x = p.armR.fore.rotation.x = -.5 * stretch; p.head.rotation.x = -.25 * stretch; bow = -.1 * stretch; }
-    const wave = p.who === 'hana' && s.move > 0 ? smooth(.25, .5, s.z) : 0;
+    const wave = p.who === 'hana' && s.move > 0 ? smooth(.25, .5, s.z) * (band === 3 ? smooth(.55, 1.1, -s.x) : 1) : 0; // 手を貸す場面では、離れてから振る
     if (wave) p.armR.rotation.set(-2.7 * wave, 0, (.25 + Math.sin(s.t * 11) * .3) * wave);
     if (p.who === 'tsune') bow += .42 * Math.max(0, 1 - Math.abs(s.z + .05) / .45);
     if (p.who === 'shige') { bow += .22 * Math.max(0, 1 - Math.abs(s.z + .25) / .35); p.armL.rotation.x = -.45; p.armL.fore.rotation.x = -.75; p.head.rotation.x = .22; }
