@@ -16,11 +16,11 @@ const want = process.argv.slice(2), list = Object.entries(CODE).filter(([l]) => 
       await p.goto(URL + lang); await p.waitForSelector('#start:not(:disabled)'); return p;
     };
     const p = await open({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
-    const mode = m => p.waitForFunction(m => __game.mode === m, m, { timeout: 40000 });
+    const mode = m => p.waitForFunction(m => __game.mode === m, m, { timeout: 90000 });
     // 撮る時だけ、画面の細かさいっぱいで描く
     const shot = async n => {
       await p.evaluate(() => { __game.ratio = 3; return new Promise(ok => { let k = 0; const f = () => ++k > 3 ? ok() : requestAnimationFrame(f); f(); }); });
-      await p.screenshot({ path: path.join(dir, n + '.jpg'), type: 'jpeg', quality: 90 }); await p.evaluate(() => { __game.ratio = .8; });
+      await p.screenshot({ path: path.join(dir, n + '.jpg'), type: 'jpeg', quality: 90 }); await p.evaluate(() => { __game.ratio = .4; });
     };
     const ride = async (s, v) => { await mode('run'); await p.evaluate(([s, v]) => { const m = __game.sim; m.s = s; m.v = v; m.moved = true; }, [s, v]); };
     // 止まる位置を決めて結果まで進める。撮影中に安全装置や位置直しへ移っていたら、運転に戻るのを待つ
