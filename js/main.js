@@ -126,8 +126,8 @@ addEventListener('resize', () => { slotH = 0; });
 
 // ---- 一時停止と広告（広告はアプリ版だけ。Web 版では何も出ない） ----
 const cap = window.Capacitor, native = !!cap?.isNativePlatform?.(), plugin = n => native ? cap.Plugins?.[n] : null;
-// 全画面広告を出す所。運転と運転の間、針を読んでいる間、扉が開く間には出さない
-const AD_AT = { start: true, title: true, resume: true, again: true };
+// 全画面広告を出す所。企画書の決まりで、1日（6回の運転）の区切りの「もう1日」だけ
+const AD_AT = { start: false, title: false, resume: false, again: true };
 const RIDING = ['bowing', 'bell', 'run', 'quiet', 'door', 'walk', 'safety'];
 let paused = false, adBusy = false;
 const hush = () => audio.sleep(document.hidden || paused || Ads.showing);
