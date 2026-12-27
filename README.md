@@ -48,7 +48,7 @@
 
 mainへpushすると、GitHub Actions がビルドして上のリリースを差し替える。Google Play へは techgymjp/play-publisher から出す。
 
-**公開の前に、AdMobのIDを入れる。** アプリIDは `android/app/src/main/res/values/strings.xml` の `admob_app_id`、広告ユニット3つは `js/ads.js` の `production`。どれかがまだ入っていないと、本番のビルドは止まる（2026-12-28時点で、アプリID、バナー、インタースティシャルは入力済み。残りはリワード）。確認用のAPKは、広告ユニットだけテスト用を使う。
+**公開の前に、AdMobのIDを入れる。** アプリIDは `android/app/src/main/res/values/strings.xml` の `admob_app_id`、広告ユニット3つは `js/ads.js` の `production`。どれかがまだ入っていないと、本番のビルドは止まる（2026-12-28に4つとも入力済み）。確認用のAPKは、広告ユニットだけテスト用を使う。
 
 | 広告 | 出す場面 |
 |---|---|

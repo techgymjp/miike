@@ -13,7 +13,7 @@ export const Ads = (() => {
       // 本番の広告ユニット（AdMob で作ったら入れる）。空の種類は本番ビルドでは出さない
       production: {
         interstitial: 'ca-app-pub-6411535997477460/8699363346',
-        rewarded: '',
+        rewarded: 'ca-app-pub-6411535997477460/9225976958',
         banner: 'ca-app-pub-6411535997477460/4560331455',
       },
     },
