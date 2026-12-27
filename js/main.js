@@ -126,7 +126,7 @@ addEventListener('resize', () => { slotH = 0; });
 
 // ---- 一時停止と広告（広告はアプリ版だけ。Web 版では何も出ない） ----
 const cap = window.Capacitor, native = !!cap?.isNativePlatform?.(), plugin = n => native ? cap.Plugins?.[n] : null;
-// 全画面広告を出す所。企画書の決まりで、1日（6回の運転）の区切りの「もう1日」だけ
+// 全画面広告を出す所。企画書の決まりで、1日（6回の運転）の区切りだけ。お茶の画面から出る時に、間引かず毎回出す
 const AD_AT = { start: false, title: false, resume: false, again: true };
 const RIDING = ['bowing', 'bell', 'run', 'quiet', 'door', 'walk', 'safety'];
 let paused = false, adBusy = false;
@@ -147,7 +147,7 @@ function pause() {
 }
 function unpause() { paused = false; $('pause').hidden = true; hush(); }
 const resume = () => withAd('resume', unpause);
-const goHome = () => withAd('title', () => { unpause(); toTitle(); });
+const goHome = () => withAd(mode === 'tea' ? 'again' : 'title', () => { unpause(); toTitle(); });
 
 // ---- 広告を見て、うまくいかなかった運転をやり直す（1日5回まで） ----
 const REDO_MAX = 5;
