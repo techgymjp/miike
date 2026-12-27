@@ -25,14 +25,10 @@ function dialFace(g, w) {
   const text = (s, a, r, px, col) => { g.fillStyle = col; g.font = `700 ${px}px Georgia,serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, Math.sin(a) * r, -Math.cos(a) * r); };
   // 外側：長い針。1周24m
   for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; tick(a, 482, i % 6 ? 446 : 424, i % 6 ? 5 : 10, '#201a14'); if (i % 2 === 0 && i) text(i, a, 396, i % 6 ? 46 : 62, '#201a14'); }
-  for (let i = -8; i <= 8; i++) if (i % 4) tick(i / 4 / 24 * TAU, 482, 460, 3, '#201a14');
-  tick(0, 490, 400, 13, '#b3261e');
-  g.fillStyle = '#b3261e'; g.beginPath(); g.moveTo(0, -398); g.lineTo(-24, -350); g.lineTo(24, -350); g.fill();
+  text(0, 0, 396, 50, '#201a14');
   // 内側：短い針。0〜264mを1回で示す
   g.translate(0, 120);
   const A = d => (-140 + d / T.depth * 280) / 360 * TAU, at = a => a - Math.PI / 2;
-  g.lineWidth = 16; g.strokeStyle = '#b3261e';
-  for (const [a, b] of [[0, 24], [240, 264]]) { g.beginPath(); g.arc(0, 0, 176, at(A(a)), at(A(b))); g.stroke(); }
   g.lineWidth = 4; g.strokeStyle = '#201a14'; g.beginPath(); g.arc(0, 0, 186, at(A(0)), at(A(264))); g.stroke();
   for (let i = 0; i <= 11; i++) tick(A(i * 24), 186, 160, 5, '#201a14');
   for (const d of [0, 72, 192, 264]) text(d, A(d), 118, 42, '#201a14');
@@ -120,6 +116,15 @@ export function buildRoom() {
   dial.add(rim.mesh());
   const face = new THREE.Mesh(new THREE.CircleGeometry(.81, 48), new THREE.MeshBasicMaterial({ map: canvasTexture(1024, 1024, dialFace), fog: false }));
   face.position.z = .01; dial.add(face);
+  // 赤い印：止める深さ。長い針の目盛りの印と、短い針の「残り24m」の帯
+  const red = new THREE.MeshBasicMaterial({ color: '#b3261e', fog: false }), ink = new THREE.MeshBasicMaterial({ color: '#201a14', fog: false });
+  const mark = new THREE.Group(), U = .81 / 512; mark.position.z = .02; dial.add(mark);
+  const bar = (w, y1, y2, a, m) => { const b = new THREE.Mesh(new THREE.PlaneGeometry(w * U, (y2 - y1) * U), m); b.position.set(Math.sin(a) * (y1 + y2) / 2 * U, Math.cos(a) * (y1 + y2) / 2 * U, 0); b.rotation.z = -a; mark.add(b); };
+  for (let i = -8; i <= 8; i++) if (i % 4) bar(3, 460, 482, i / 4 / T.dialTurn * TAU, ink);
+  bar(13, 430, 490, 0, red);
+  const tri = new THREE.Shape(); tri.moveTo(0, 440 * U); tri.lineTo(-24 * U, 492 * U); tri.lineTo(24 * U, 492 * U); mark.add(new THREE.Mesh(new THREE.ShapeGeometry(tri), red));
+  const SMALL = d => (-140 + d / T.depth * 280) / 360 * TAU, span = SMALL(T.dialTurn) - SMALL(0);
+  const zone = new THREE.Mesh(new THREE.RingGeometry(166 * U, 185 * U, 12, 1, Math.PI / 2 - span, span), red); zone.position.set(0, -.19, .015); dial.add(zone);
   const hand = (len, tail, w, col, z) => {
     const s = new THREE.Shape(); s.moveTo(-w, -tail); s.lineTo(w, -tail); s.lineTo(w * .8, len * .6); s.lineTo(0, len); s.lineTo(-w * .8, len * .6);
     const m = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: col, fog: false })); m.position.z = z; return m;
@@ -135,6 +140,8 @@ export function buildRoom() {
     resize(a) { // 縦長でも深度計の幅が必ず入る
       camera.aspect = a; camera.fov = Math.max(50, 2 * Math.atan(1.03 / a / 5.08) * 180 / Math.PI); camera.updateProjectionMatrix();
     },
+    // 止める深さ d と、向き（1 = 下り）
+    target(d, way) { mark.rotation.z = -d / T.dialTurn * TAU; zone.rotation.z = -SMALL(way > 0 ? d - T.dialTurn : d); },
     // 朝の一礼。b: 頭の下がり具合 0〜1、go: 運転台へ向き直る 0〜1
     bow(b, go) {
       const m = (a, c) => a + (c - a) * go;

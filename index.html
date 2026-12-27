@@ -41,7 +41,8 @@
   <h1 data-t="title"></h1>
   <div class="foot">
     <button id="start" class="main" disabled><span id="bar"></span><b data-t="loading"></b></button>
-    <button id="howto" class="sub" data-t="howto"></button>
+    <button id="daily" class="sub"><span data-t="daily"></span><i id="tick" hidden>✓</i></button>
+    <div class="pair"><button id="howto" class="sub thin" data-t="howto"></button><button id="lib" class="sub thin" data-t="lib"></button></div>
     <select id="lang" data-aria="lang"></select>
   </div>
 </main>
@@ -56,13 +57,19 @@
     <p data-t="hDial"></p>
     <p data-t="hLoad"></p>
     <p data-t="hGap"></p>
+    <p data-t="hDaily"></p>
     <p data-t="hBell"></p>
     <label><span data-t="sound"></span><input type="checkbox" id="snd"></label>
     <label><span data-t="music"></span><input type="checkbox" id="mus"></label>
+    <label><span data-t="lite"></span><input type="checkbox" id="lite"></label>
     <label><span data-t="left"></span><input type="checkbox" id="lefty"></label>
     <p class="note" data-t="hNote"></p>
     <button id="back" class="main" data-t="back"></button>
   </div>
+</section>
+
+<section id="room" class="page" hidden>
+  <div class="paper"><h2 data-t="lib"></h2><p class="note" id="libNote"></p><div id="libBody"></div><button id="libBack" class="main" data-t="back"></button></div>
 </section>
 
 <button id="bow" hidden data-t="bow"></button>
@@ -78,6 +85,14 @@
   <p id="talker"></p>
   <dl><div><dt data-t="day"></dt><dd id="dBest" dir="ltr"></dd></div><div><dt data-t="clean"></dt><dd id="dClean" dir="ltr"></dd></div></dl>
   <div class="row"><button id="shareDay" class="sub" data-t="share"></button><button id="again" class="main" data-t="again"></button></div>
+</section>
+<section id="solo" class="sheet" hidden>
+  <p id="sWhen"></p>
+  <p id="sGap" class="big" dir="ltr"></p>
+  <p id="sSay"></p>
+  <p id="sFix"></p>
+  <div id="sPast" dir="ltr"></div>
+  <div class="row"><button id="shareSolo" class="sub" data-t="share"></button><button id="soloHome" class="main" data-t="home"></button></div>
 </section>
 <p id="toast" role="status" hidden></p>
 <script type="module" src="js/main.js"></script>

@@ -33,3 +33,13 @@ for (const [d, u] of [[25, 2], [2, 25], [25, 25], [2, 2]]) {
   for (const off of [-.6, 1.5, -20]) { const s = new Sim(); s.reset(1, d, u); s.s = T.depth + off; s.beginFix(); const a = s.s; run(s, k => Math.abs(k.s - a) < .2 ? 1 : -1); assert(Math.abs(s.s - T.depth) < Math.abs(off), `fix ${d}/${u} ${off} ${s.s}`); }
 }
 console.log('OK 段階2');
+// 6. 今日の一往復：同じ日は同じ、日が変われば変わる。日付は日本時間
+import { today, dailyRide } from '../js/daily.js';
+import { ARCHIVE } from '../js/archive.js';
+assert.equal(today(Date.UTC(2027, 0, 1, 14, 59)), '2027-01-01'); assert.equal(today(Date.UTC(2027, 0, 1, 15, 0)), '2027-01-02');
+const seen = new Set();
+for (let i = 0; i < 400; i++) { const d = today(Date.UTC(2027, 0, 1 + i)), r = dailyRide(d); assert.deepEqual(r, dailyRide(d)); assert(r.goal >= 130 && r.goal <= 254 && r.load.every(n => n >= 2 && n <= 25)); seen.add(JSON.stringify(r));
+  const s = new Sim(); s.reset(1, ...r.load, r.goal); run(s, () => 1); assert(s.safety && s.s <= r.goal + T.overrun + 1e-6); }
+assert(seen.size > 390);
+for (const k in LANGS) { assert.equal(ARCHIVE[k]?.length, 9, k); assert(dict(k).post2.includes('{d}') && dict(k).post2.includes('{m}') && dict(k).post2.includes('{g}') && dict(k).stopAt.includes('{m}'), k); }
+console.log('OK 段階4', today(), dailyRide(today()));

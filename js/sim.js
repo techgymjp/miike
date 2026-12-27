@@ -6,7 +6,8 @@ export class Sim {
   constructor() { this.reset(1); }
 
   // way: 針が示すカゴ。1 = 下り, -1 = 上り。down, up: それぞれのカゴの人数
-  reset(way, down = T.baseCrew / 2, up = T.baseCrew / 2) {
+  reset(way, down = T.baseCrew / 2, up = T.baseCrew / 2, goal = T.depth) {
+    this.goal = goal;      // 止める所までの距離。264m以外は下りだけで使う
     this.way = way;
     const mass = n => 2 * T.cageMass + T.drumMass + n * T.personMass;
     this.ease = mass(T.baseCrew) / mass(down + up);   // 重いほど小さい：加速もブレーキも鈍る
@@ -29,12 +30,12 @@ export class Sim {
   // 監視しているカゴの実際の深さ。針はこの値だけを示す
   get depth() { return this.way > 0 ? this.s : T.depth - this.s; }
   // 乗り場の床から見たカゴの床の高さ（上が正）
-  get gap() { return (this.way > 0 ? T.depth : 0) - this.depth; }
+  get gap() { return (this.way > 0 ? this.goal : 0) - this.depth; }
   get stopped() { return this.moved && this.v === 0 && this.still >= T.settle; }
 
   // 位置直し。向きは終点の側へ自動で決まる
   beginFix() {
-    const d = T.depth - this.s;
+    const d = this.goal - this.s;
     this.fixing = true;
     this.dir = d >= 0 ? 1 : -1;
     this.vmax = Math.min(T.maxSpeed, Math.max(T.fixSpeedMin, T.fixSpeedK * Math.sqrt(Math.abs(d))));
@@ -57,7 +58,7 @@ export class Sim {
     this.air += (this.p1 - this.air) * k;
 
     // このまま進むと限度を越える時は、安全装置が必ず止める
-    const room = T.depth + T.overrun - this.s;
+    const room = this.goal + T.overrun - this.s;
     if (!this.safety && this.dir > 0 && this.v > 0 &&
         this.v * this.v / (2 * T.safetyBrake) >= room - this.v * h * 2) this.safety = true;
 
