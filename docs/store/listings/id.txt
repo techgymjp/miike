@@ -1,0 +1,51 @@
+Game Lift Tambang Batu Bara
+Simulator lift tambang 3D: baca jarum, atur rem, hentikan kabin tepat di 264 m
+
+Hentikan lift yang tidak terlihat, hanya dengan membaca jarum. Lift Tambang Batu Bara adalah game simulator 3D satu jari tentang mesin kerek yang mengantar orang turun dan naik di sumuran tambang.
+
+Kamu adalah operator di ruang mesin. Kabin penuh orang meluncur ke dasar tambang, 264 m di bawah tanah, tetapi dari kursimu kabin itu tidak kelihatan. Yang kamu punya hanyalah alat ukur kedalaman yang besar, sebuah tuas, dan bunyi bel. Satu perjalanan berlangsung sekitar 15 detik.
+
+CARA BERMAIN
+1. Tahan tuas ke atas dan kabin makin cepat.
+2. Saat jarum biru masuk pita oranye, tarik tuas ke bawah untuk mengerem.
+3. Kalau berhenti terlalu awal, gerakkan sedikit demi sedikit sampai jarum panjang tepat di tanda merah.
+Pintu pun terbuka dan selisih lantai terlihat sampai hitungan milimeter. Pemain baru dibantu panduan bergambar dan petunjuk di layar.
+
+KUNCINYA ADA DI REM
+Rem bekerja sedikit terlambat. Terlalu cepat mengerem, kabin berhenti sebelum sampai. Terlalu lambat, kabin kelewatan. Dari titik mana kamu mulai menghentikan mesin berat yang melaju penuh? Suka game kereta dan berhenti pas di peron? Kamu akan betah. Tanda biru pada alat ukur menunjukkan tempat kamu mulai mengerem sebelumnya, jadi selalu ada yang bisa diperbaiki.
+
+BEBANNYA SELALU BERBEDA
+Jumlah orang menentukan seberapa sulit kabin dihentikan. Dua kabin tergantung pada mesin yang sama: satu turun, satu naik, dan keduanya berhenti bersamaan. Jika kabin turun lebih berat, laju bertambah. Jika kabin naik lebih berat, laju berkurang. Lihat muatannya, lalu pilih saat yang tepat. Kecepatan, beban, dan pengereman dihitung dengan simulasi fisika.
+
+KERJA YANG BAIK TIDAK DISADARI SIAPA PUN
+Kalau berhenti dengan mulus, semua keluar tanpa menyadarinya. Meleset sedikit, mereka melangkahinya. Meleset lebih jauh, orang yang turun pertama membantu yang lain. Kemampuanmu tampak dari cara mereka berjalan, bukan skor.
+
+ENAM WAJAH YANG AKRAB
+Gen selalu membantu. Hana melambaikan tangan. Goro menguap lebar. Tsune menunduk di pintu. Masa berjalan cepat. Shige memperhatikan setiap langkah. Enam perjalanan sama dengan satu hari kerja. Setelah itu semua minum teh dan mengomentari caramu bekerja.
+
+PERJALANAN HARI INI
+Sekali sehari, semua pemain mendapat muatan dan kedalaman yang sama, dengan satu kesempatan saja. Kedalamannya berganti setiap hari dan hasilmu tersimpan. Bandingkan tantangan harian ini dengan teman, lalu bagikan hasilmu sebagai gambar.
+
+UNTUK PENCINTA MESIN BESAR DAN SEJARAH INDUSTRI
+Ruang mesin berbata merah, tromol raksasa, tali tebal, dan alat ukur kuningan: pesona mesin pertambangan lama hadir dalam 3D. Game ini terinspirasi oleh sumuran pengangkut orang di tambang batu bara Miike, di Omuta dan Arao, Jepang. Kalau kamu tertarik pada tambang, warisan industri, kereta api, atau alat berat, duduklah di kursi operator. Tambang dan tokohnya fiktif; aturan bel dan titik berhenti di tengah jalan khusus untuk game ini. Tidak ada adegan kecelakaan atau bencana.
+
+COCOK UNTUK KAMU YANG
+- suka simulator mengemudi, game lift, atau game kereta
+- mencari game timing sederhana untuk waktu istirahat
+- lebih suka game santai dan tenang
+- ingin game kasual satu tangan yang mudah dipelajari, sulit dikuasai
+
+MUDAH DIMAINKAN
+- Satu jari, layar tegak
+- Tuas bisa dipindah ke kiri untuk pemain kidal
+- Efek suara dan musik bisa dimatikan terpisah
+- Grafik ringan untuk HP lama
+- Bisa dimainkan offline (iklan dan fitur berbagi perlu koneksi)
+- 20 bahasa
+- Tidak perlu akun
+
+TANYA JAWAB
+Apakah sulit? Pada tiga perjalanan pertama, layar memberi tahu kapan harus menarik tuas. Jika hampir kelewatan, pengaman menghentikan kabin.
+Apakah ada iklan? Ada. Iklan layar penuh hanya muncul saat jeda setelah enam perjalanan, bukan saat kamu membaca jarum. Kalau hasilnya kurang pas, kamu boleh menonton iklan untuk mengulang perjalanan itu.
+
+Percayalah pada yang tidak terlihat. Baca jarumnya, rasakan beratnya, lalu tarik tuas perlahan. Ada yang menunggu di kedalaman 264 m.

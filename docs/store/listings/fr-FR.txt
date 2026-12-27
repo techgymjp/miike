@@ -1,0 +1,51 @@
+Ascenseur de la mine : jeu 3D
+Mine de charbon : lisez le cadran, freinez à temps, arrêtez la cage à 264 m
+
+Faites descendre les gens au fond d’une mine de charbon et arrêtez l’ascenseur au niveau du sol, sans jamais le voir. « Ascenseur de la mine » est un simulateur 3D qui se joue à un doigt : vous conduisez la machine qui déplace les cages dans le puits.
+
+Votre poste se trouve dans la salle des machines. Une cage pleine de monde descend à 264 m de profondeur, mais vous ne la voyez pas. Vous n’avez qu’un grand cadran, un lourd levier et une cloche. Chaque trajet dure environ 15 secondes.
+
+COMMENT JOUER
+1. Gardez le levier vers le haut : la cage accélère.
+2. Quand l’aiguille bleue entre dans la bande orange, tirez vers le bas pour freiner.
+3. Si vous êtes trop court, poussez le levier par petits coups pour amener la grande aiguille sur la marque rouge.
+La porte s’ouvre et révèle la marche entre la cage et le sol, au millimètre près. Au début, un guide en images et des repères à l’écran vous montrent quand tirer.
+
+TOUT SE JOUE AU FREINAGE
+Le frein agit avec un léger retard. Trop tôt, vous vous arrêtez avant le sol ; trop tard, vous le dépassez. Où commencer à freiner une machine aussi lourde ? Si vous aimez les jeux de train et les arrêts précis à quai, vous serez en terrain connu. Une marque bleue sur le cadran rappelle où vous avez freiné la dernière fois.
+
+UN POIDS DIFFÉRENT À CHAQUE TRAJET
+Deux cages sont reliées à la même machine : l’une descend pendant que l’autre monte, et elles s’arrêtent ensemble. Si celle qui descend est plus lourde, vous prenez de la vitesse ; si c’est celle qui monte, vous en perdez. Comptez les passagers et choisissez votre moment. Une simulation physique calcule le freinage.
+
+LE BON TRAVAIL PASSE INAPERÇU
+Un arrêt réussi, et tout le monde sort sans rien remarquer. Un petit écart, et l’on enjambe la marche. Un plus grand, et le premier sorti tend la main aux autres. Votre adresse se lit dans la démarche des gens, pas dans un score.
+
+SIX VISAGES FAMILIERS
+Gen tend la main. Hana fait signe. Goro bâille et s’étire. Tsune baisse la tête sous la porte. Masa se dépêche. Shige regarde où poser les pieds. Une journée compte six trajets ; à la fin du poste, on prend le thé et on parle de votre conduite.
+
+LE TRAJET DU JOUR
+Une fois par jour, tous les joueurs reçoivent la même charge et la même profondeur, pour un seul essai. La profondeur change chaque jour et vos résultats sont conservés : un défi quotidien entre amis. Partagez vos beaux arrêts en image.
+
+POUR LES AMATEURS DE GROSSES MACHINES
+Salle en brique rouge, immense tambour, câbles épais, cadran en laiton : la beauté des anciennes machines minières. Le jeu s’inspire des puits qui transportaient les gens à la mine de charbon de Miike, à Omuta et Arao, au Japon. Si vous aimez l’histoire minière, le patrimoine industriel, les trains, les grues ou les engins lourds, prenez les commandes. La mine et les personnages sont fictifs ; les coups de cloche et les arrêts à mi-chemin sont inventés pour le jeu. Aucune scène d’accident ni de catastrophe.
+
+CE JEU EST POUR VOUS SI
+- vous aimez les simulateurs de train ou d’ascenseur
+- vous cherchez un jeu de réflexes pour vos pauses
+- vous préférez les jeux calmes et relaxants
+- vous voulez un jeu simple, mais difficile à maîtriser
+
+FACILE À PRENDRE EN MAIN
+- Un doigt, écran vertical, une seule main
+- Levier à gauche pour les gauchers
+- Son et musique séparés
+- Graphismes allégés pour les anciens téléphones
+- Hors ligne : on conduit sans connexion (sauf pour les publicités et le partage)
+- 20 langues
+- Aucun compte à créer
+
+QUESTIONS
+Est-ce difficile ? Pendant les trois premiers trajets, l’écran indique quand tirer. Trop loin ? La sécurité arrête la cage.
+Y a-t-il des publicités ? Oui. En plein écran, elles n’apparaissent qu’à la pause après six trajets, jamais pendant la conduite. Après un arrêt raté, libre à vous d’en regarder une pour refaire le trajet.
+
+Fiez-vous à ce que vous ne voyez pas. Lisez l’aiguille, abaissez le levier. Quelqu’un vous attend, 264 m plus bas.

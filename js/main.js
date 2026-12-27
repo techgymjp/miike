@@ -366,7 +366,7 @@ function update(dt) {
       if (sim.safety) { say(t.safety, true); go('safety'); } else { gap = sim.gap; grade = band(gap); go('quiet'); }
     }
   } else if (mode === 'safety') {
-    if (clock > 2.4) { if (solo) solo.fixes++; begin(way); }
+    if (clock > 2.4) { if (solo) solo.fixes++; begin(way); fixed = true; } // 安全装置で止まった運転は「直さず開いた」に数えない
   } else if (mode === 'quiet') {
     if (clock > T.silence) {
       if (!grade) { fixed = true; if (solo) solo.fixes++; audio.bell(1); sim.beginFix(); say(learning() ? t.cCreep : `${sim.dir * way > 0 ? '↓' : '↑'} ${t.fix}`, !learning()); allowLever(true); go('run'); }
@@ -509,7 +509,7 @@ async function share(text, blob) {
 document.addEventListener('visibilitychange', () => { lever = key = 0; dragging = null; if (document.hidden && !Ads.showing && RIDING.includes(mode)) pause(); hush(); });
 
 // ---- 準備：音を作り終え、両方の場面を1度描いてから始められるようにする ----
-/* @web-only */ if (params.has('test')) window.__game = { sim, audio, get mode() { return mode; }, get ratio() { return ratio; }, get gap() { return gap; }, renderer, T, get load() { return load; }, set load(v) { load = v; }, begin, withTime, shareText, dayText, soloText, get solo() { return solo; }, get lite() { return lite; }, get card() { return card; }, get took() { return took; }, set elapsed(v) { elapsed = v; }, get runs() { return runs; }, get clean() { return clean; }, get redoUsed() { return redoUsed; }, set runs(v) { runs = v; }, get cast() { return cast; } };
+/* @web-only */ if (params.has('test')) window.__game = { sim, audio, get mode() { return mode; }, get ratio() { return ratio; }, set ratio(v) { ratio = v; resize(); }, get gap() { return gap; }, renderer, T, get load() { return load; }, set load(v) { load = v; }, begin, withTime, shareText, dayText, soloText, get solo() { return solo; }, get lite() { return lite; }, get card() { return card; }, get took() { return took; }, set elapsed(v) { elapsed = v; }, get runs() { return runs; }, get clean() { return clean; }, get redoUsed() { return redoUsed; }, set runs(v) { runs = v; }, get cast() { return cast; } };
 room.target(T.depth, 1); top.prepare(25, 0, 1); pit.prepare(25, 0, 1); room.show(0);
 drawLandings(); tea.seat(faces, 0); drawTea(); tea.leave(); unsplit(); renderer.render(room.scene, room.camera);
 requestAnimationFrame(frame);

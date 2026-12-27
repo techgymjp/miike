@@ -1,0 +1,52 @@
+Coal Mine Elevator Simulator
+Run a coal mine hoist. Read the dial, time the brake, stop the cage at 264 m.
+
+Stop an elevator you cannot see, using only a dial. Coal Mine Elevator is a one-finger 3D simulator about running the hoist that carries people down a mine shaft and back up again.
+
+You are the operator in the engine room. A cage full of people drops toward the pit bottom, 264 m below. You never see it from your chair. All you have is a big depth dial, a heavy lever and the signal bell. Each run takes about 15 seconds.
+
+HOW TO PLAY
+1. Hold the lever up and the cage picks up speed.
+2. When the blue hand enters the orange band, pull the lever down to brake.
+3. If you stop short, nudge the lever until the long hand meets the red mark.
+Then the door opens and you see the step between the cage and the floor, down to the millimetre. First-time players get a picture guide and on-screen cues that show exactly when to pull.
+
+THE BRAKE IS THE GAME
+The brake bites a little late. Pull too early and you stop short. Pull too late and you run past the floor. Where do you begin to stop a heavy machine at full speed? If you enjoy train driving games where you line up with the platform, you will feel at home. A small blue mark on the dial shows where you braked last time, so the next run always gives you something to improve.
+
+A DIFFERENT WEIGHT EVERY TIME
+The number of people changes how hard it is to stop. Two cages hang on the same machine: one goes down while the other comes up, and they stop together. A heavier cage going down gives you speed. A heavier cage going up takes it away. Look at the load, feel the weight and choose your moment. Speed, load and braking are all worked out by a real physics simulation.
+
+THE BEST WORK GOES UNNOTICED
+Stop well and everyone walks out without noticing a thing. Miss by a little and they step over the gap. Miss by more and the first one out gives the others a hand. You read your skill in the way people walk, not in points.
+
+SIX FAMILIAR FACES
+Gen lends a hand. Hana waves. Goro yawns and stretches. Tsune ducks his head under the door. Masa hurries. Shige checks every step. Six runs make a day, and after work you all sit down for tea and hear what they thought of your driving.
+
+TODAY'S RIDE
+Once a day, every player gets the same load and the same depth. You have one try. The depth changes daily and your results are kept, a daily challenge to compare with friends. Turn your best stop into a picture and share it.
+
+FOR LOVERS OF BIG MACHINES AND INDUSTRIAL HISTORY
+A red brick engine room, a huge winding drum, thick rope and a brass dial: the beauty of old mining machinery, in 3D. The game is inspired by the shafts that carried people at the Miike coal mine in Omuta and Arao, Japan. If you like mines, mining history, industrial heritage, elevators, railways, cranes or heavy equipment, take a seat at the controls. The mine and the people in the game are fictional, and the bell signals and the stops part way down are rules made for this game. There are no accident or disaster scenes.
+
+YOU MAY LIKE THIS GAME IF
+- you enjoy driving simulators, elevator games or train games
+- you like the feeling of bringing something heavy to a perfect stop
+- you want a simple timing game for a short break
+- you prefer calm, relaxing games
+- you want a casual one-handed game that is easy to learn and hard to master
+
+EASY TO PICK UP
+- One finger, portrait screen
+- Left-handed layout
+- Separate switches for sound effects and music
+- A lighter graphics setting for older phones
+- Offline play: you can drive without a connection (ads and sharing need one)
+- 20 languages
+- No account needed
+
+QUESTIONS
+Is it hard? For the first three runs, the screen tells you the moment to pull. A safety device stops the cage if you go too far.
+Are there ads? Yes. Full-screen ads appear only at the break after six runs, never while you are reading the dial. After a poor stop you can also choose to watch an ad and repeat the same run.
+
+Trust what you cannot see. Read the hand, feel the weight, ease the lever down. Someone is waiting 264 m below.

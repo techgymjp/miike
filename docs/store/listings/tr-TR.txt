@@ -1,0 +1,52 @@
+Kömür Madeni Asansörü Oyunu
+Maden asansörü simülatörü: ibreyi oku, tam zamanında fren yap, kafesi durdur
+
+Göremediğin bir asansörü yalnızca göstergeye bakarak durdur. Kömür Madeni Asansörü, insanları maden kuyusundan aşağı indirip yukarı çıkaran vinci tek parmakla kullandığın 3B bir simülasyon oyunudur.
+
+Sen makine dairesindeki operatörsün. İçi insan dolu kafes, 264 m aşağıdaki kuyu dibine iniyor ama oturduğun yerden onu göremiyorsun. Elinde yalnızca büyük bir derinlik göstergesi, ağır bir kol ve işaret zili var. Bir sefer yaklaşık 15 saniye sürer.
+
+NASIL OYNANIR
+1. Kolu yukarıda tut, kafes hızlansın.
+2. Mavi ibre turuncu banda girince kolu aşağı çek ve fren yap.
+3. Erken durduysan kolu azar azar oynatarak uzun ibreyi kırmızı işarete getir.
+Sonra kapı açılır ve kafesle zemin arasındaki farkı milimetresine kadar görürsün. İlk kez oynayanlara resimli anlatım ve ekrandaki ipuçları yol gösterir.
+
+BÜTÜN İŞ FRENDE
+Fren biraz geç tutar. Erken çekersen hedefe varmadan durursun, geç çekersen geçip gidersin. Tam hızla çalışan ağır bir makineyi durdurmaya nereden başlamalı? Treni perona tam hizalamayı sevdiğin tren sürme oyunlarından hoşlanıyorsan burada hiç yabancılık çekmezsin. Göstergedeki küçük mavi işaret, geçen sefer nerede frene başladığını hatırlatır; böylece her seferde geliştirecek bir şey bulursun.
+
+HER SEFERİNDE BAŞKA BİR AĞIRLIK
+Kafesteki kişi sayısı arttıkça durmak zorlaşır. İki kafes aynı makineye bağlıdır: biri inerken öbürü çıkar ve ikisi aynı anda durur. İnen kafes ağırsa hız artar, çıkan kafes ağırsa hız düşer. Yüke bak, ağırlığı hisset ve anını seç. Hız, yük ve fren gerçek bir fizik simülasyonuyla hesaplanır.
+
+EN İYİ İŞ FARK EDİLMEYENDİR
+İyi durursan herkes hiçbir şey fark etmeden yürüyüp çıkar. Biraz kaçırırsan farkın üzerinden adımlarlar. Daha çok kaçırırsan ilk inen, arkadakilere el uzatır. Ustalığını puanlardan değil, insanların yürüyüşünden anlarsın.
+
+ALTI TANIDIK YÜZ
+Gen el uzatır. Hana el sallar. Goro esner. Tsune kapıdan geçerken başını eğer. Masa hep acele eder. Shige bastığı yere bakar. Altı sefer bir gün eder; vardiya bitince hep birlikte çay içilir ve yolculuğun nasıl geçtiği konuşulur.
+
+GÜNÜN SEFERİ
+Günde bir kez bütün oyuncular aynı yükle ve aynı derinlikte yarışır. Tek deneme hakkın var. Derinlik her gün değişir, sonuçların saklanır. Bu günlük görevde arkadaşlarınla farkları karşılaştırabilir, en iyi duruşunu resim olarak paylaşabilirsin.
+
+BÜYÜK MAKİNELERİ VE SANAYİ TARİHİNİ SEVENLERE
+Kırmızı tuğlalı makine dairesi, dev halat tamburu, kalın halat ve pirinç gösterge: eski madencilik makinelerinin güzelliği 3B olarak karşında. Oyun, Japonya'nın Omuta ve Arao kentlerindeki Miike kömür madeninde insan taşıyan kuyulardan esinlendi. Madenler, madencilik tarihi, endüstriyel miras, asansörler, trenler, vinçler veya iş makineleri ilgini çekiyorsa kumandanın başına geç. Oyundaki maden ve kişiler hayalidir; zil işaretleri ve yarı yoldaki duraklar bu oyuna özgü kurallardır. Kaza veya felaket sahnesi yoktur.
+
+BU OYUN SANA GÖRE, EĞER
+- sürüş simülatörlerini, asansör veya tren oyunlarını seviyorsan
+- ağır bir şeyi tam yerinde durdurmanın keyfini biliyorsan
+- kısa bir mola için basit bir zamanlama oyunu arıyorsan
+- sakin ve rahatlatıcı oyunları tercih ediyorsan
+- öğrenmesi kolay, ustalaşması zor bir oyun istiyorsan
+
+RAHAT OYNANIR
+- Tek parmak, dikey ekran; tek elle oynanır
+- Solaklar için kolu sola alma seçeneği
+- Ses efektleri ve müzik ayrı ayrı kapatılabilir
+- Eski telefonlar için hafif grafik ayarı
+- Çevrimdışı oynanır: seferler internetsiz çalışır (reklamlar ve paylaşım için bağlantı gerekir)
+- 20 dil
+- Hesap açmak gerekmez
+
+SORULAR
+Zor mu? İlk üç seferde kolu ne zaman çekeceğini ekran söyler. Fazla ileri gidersen güvenlik düzeni kafesi durdurur.
+Reklam var mı? Evet. Tam ekran reklamlar yalnızca altı seferin sonundaki arada çıkar, ibreyi okurken asla çıkmaz. Kötü bir duruştan sonra istersen reklam izleyip aynı seferi tekrarlayabilirsin.
+
+Göremediğine güven. İbreyi oku, ağırlığı hisset, kolu yavaşça indir. 264 m aşağıda seni bekleyenler var.

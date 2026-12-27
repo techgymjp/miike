@@ -1,0 +1,51 @@
+Bergwerk-Aufzug-Simulator
+Fördermaschine im Kohlebergwerk: Zeiger lesen, bremsen, bei 264 m halten
+
+Bring Menschen in die Tiefe eines Kohlebergwerks und halte den Aufzug genau auf Bodenhöhe an, ohne ihn zu sehen. „Bergwerk-Aufzug“ ist ein 3D-Simulator für einen Finger: Du steuerst die Fördermaschine, die zwei Förderkörbe durch den Schacht bewegt.
+
+Dein Platz ist im Maschinenhaus. Ein Korb voller Menschen fährt bis auf 264 m hinab, doch du siehst ihn nicht. Du hast nur eine große Tiefenanzeige, einen schweren Hebel und die Signalglocke. Eine Fahrt dauert etwa 15 Sekunden.
+
+SO WIRD GESPIELT
+1. Halte den Hebel oben, und der Korb wird schneller.
+2. Wenn der blaue Zeiger das orange Band erreicht, zieh den Hebel nach unten und bremse.
+3. Hältst du zu früh, schieb den Hebel stückweise nach oben, bis der lange Zeiger auf der roten Marke steht.
+Dann geht die Tür auf, und du siehst die Stufe zwischen Korb und Boden in Millimetern. Am Anfang zeigen dir Bilder und Hinweise auf dem Bildschirm, wann du ziehen musst.
+
+AUF DIE BREMSE KOMMT ES AN
+Die Bremse greift etwas verzögert. Ziehst du zu früh, hältst du vor dem Ziel. Ziehst du zu spät, fährst du darüber hinaus. Wo fängst du an, eine so schwere Maschine zu bremsen? Wenn du in Zugspielen gern punktgenau am Bahnsteig hältst, bist du hier richtig. Eine blaue Marke auf der Anzeige zeigt, wo du beim letzten Mal gebremst hast.
+
+JEDE FAHRT WIEGT ANDERS
+Zwei Körbe hängen an derselben Maschine: Einer fährt abwärts, der andere aufwärts, und beide halten zugleich. Ist der Korb abwärts schwerer, wirst du schneller; ist der Korb aufwärts schwerer, langsamer. Schau, wie viele mitfahren, und wähle den richtigen Moment. Tempo, Gewicht und Bremsweg berechnet eine echte Physiksimulation.
+
+GUTE ARBEIT FÄLLT NIEMANDEM AUF
+Hältst du genau, gehen alle hinaus, ohne etwas zu merken. Liegst du knapp daneben, steigen sie über die Stufe. Liegst du weiter daneben, hilft der Erste den anderen. Dein Können zeigt sich am Gang der Menschen, nicht in Punkten.
+
+SECHS BEKANNTE GESICHTER
+Gen reicht die Hand. Hana winkt. Goro gähnt und streckt sich. Tsune zieht an der Tür den Kopf ein. Masa hat es eilig. Shige achtet auf jeden Schritt. Sechs Fahrten sind ein Arbeitstag. Nach Schichtende trinken alle Tee und reden über deine Fahrweise.
+
+FAHRT DES TAGES
+Einmal am Tag bekommen alle dieselbe Last und Tiefe, mit nur einem Versuch. Die Tiefe wechselt täglich, deine Ergebnisse bleiben gespeichert: eine tägliche Herausforderung unter Freunden. Einen gelungenen Halt kannst du als Bild teilen.
+
+FÜR FREUNDE GROSSER MASCHINEN
+Ein Maschinenhaus aus rotem Backstein, eine riesige Seiltrommel, dicke Seile und eine Anzeige aus Messing: alte Bergbautechnik in 3D. Vorbild sind die Schächte für die Seilfahrt im Kohlebergwerk Miike in Omuta und Arao in Japan. Wenn du Bergbau, Zechen, Industriekultur, Eisenbahnen, Kräne oder schwere Maschinen magst, nimm am Hebel Platz. Das Bergwerk und die Menschen im Spiel sind erfunden. Glockensignale und Stopps auf halber Strecke sind Regeln dieses Spiels. Unfälle oder Katastrophen kommen nicht vor.
+
+DAS SPIEL PASST ZU DIR, WENN DU
+- Zugsimulatoren oder Aufzugspiele magst
+- ein Geschicklichkeitsspiel für kurze Pausen suchst
+- ruhige, entspannende Spiele bevorzugst
+- etwas willst, das leicht zu lernen, aber schwer zu meistern ist
+
+EINFACH ZU BEDIENEN
+- Ein Finger, Hochformat, mit einer Hand spielbar
+- Hebel links für Linkshänder
+- Ton und Musik getrennt abschaltbar
+- Einfachere Grafik für ältere Handys
+- Offline spielbar, nur Werbung und Teilen brauchen Internet
+- 20 Sprachen
+- Kein Konto nötig
+
+FRAGEN
+Ist es schwer? Bei den ersten drei Fahrten sagt dir der Bildschirm, wann du ziehen musst. Fährst du zu weit, stoppt die Sicherung den Korb.
+Gibt es Werbung? Ja. Werbung im Vollbild erscheint nur in der Pause nach sechs Fahrten, nie während der Fahrt. Nach einem ungenauen Halt kannst du Werbung ansehen und die Fahrt wiederholen.
+
+Vertrau auf das, was du nicht siehst. Lies den Zeiger und zieh den Hebel sanft nach unten. In 264 m Tiefe wartet jemand auf dich.

@@ -1,0 +1,51 @@
+Elevador da mina: simulador
+Jogo de mina de carvão: leia o ponteiro, freie na hora e pare a gaiola a 264 m
+
+Leve as pessoas ao fundo de uma mina de carvão e pare o elevador na altura do piso, sem enxergar nada. “Elevador da mina” é um simulador 3D jogado com um dedo só: você opera a máquina que move as gaiolas pelo poço da mina.
+
+Seu lugar é a casa de máquinas. Uma gaiola cheia de gente desce até 264 m de profundidade, mas da sua cadeira não dá para vê-la. Você só tem um grande mostrador de profundidade, uma alavanca pesada e o sino de sinais. Cada viagem leva cerca de 15 segundos.
+
+COMO JOGAR
+1. Mantenha a alavanca para cima e a gaiola acelera.
+2. Quando o ponteiro azul entrar na faixa laranja, puxe para baixo para frear.
+3. Se parar antes do ponto, empurre a alavanca aos poucos até levar o ponteiro longo à marca vermelha.
+Aí a porta abre e aparece o degrau entre a gaiola e o piso, medido em milímetros. No começo, um guia ilustrado e os avisos na tela mostram a hora certa de puxar.
+
+O SEGREDO ESTÁ NO FREIO
+O freio age com um pequeno atraso. Puxou cedo demais, parou antes. Puxou tarde demais, passou do ponto. Onde você começaria a frear uma máquina tão pesada? Se você gosta de jogos de trem e de parar certinho na plataforma, vai se sentir em casa. Uma marca azul no mostrador lembra onde você freou da última vez.
+
+CADA VIAGEM TEM UM PESO
+Duas gaiolas ficam presas à mesma máquina: uma desce enquanto a outra sobe, e as duas param juntas. Se a que desce pesa mais, você ganha velocidade; se a que sobe pesa mais, você perde. Veja quantas pessoas há a bordo e escolha o momento. Velocidade, carga e frenagem são calculadas por uma simulação de física.
+
+TRABALHO BEM-FEITO NINGUÉM PERCEBE
+Se você para bem, todos saem sem perceber nada. Se erra por pouco, eles passam por cima do degrau. Se erra por mais, quem sai primeiro dá a mão aos outros. Sua habilidade aparece no jeito como as pessoas andam, não em pontos.
+
+SEIS ROSTOS CONHECIDOS
+Gen dá a mão. Hana acena. Goro boceja e se espreguiça. Tsune abaixa a cabeça para passar pela porta. Masa anda com pressa. Shige olha onde pisa. Seis viagens formam um dia de trabalho; no fim do turno, todos tomam chá e comentam como você dirigiu.
+
+VIAGEM DO DIA
+Uma vez por dia, todos os jogadores recebem a mesma carga e a mesma profundidade, com uma única tentativa. A profundidade muda todo dia e seus resultados ficam guardados: um desafio diário para comparar com os amigos. Uma boa parada também pode virar imagem para compartilhar.
+
+PARA QUEM GOSTA DE MÁQUINAS GRANDES
+Uma casa de máquinas de tijolo vermelho, um enorme tambor girando, cabos grossos e um mostrador de latão: a beleza das antigas máquinas de mineração, em 3D. O jogo é inspirado nos poços que transportavam pessoas na mina de carvão de Miike, em Omuta e Arao, no Japão. Se você curte mineração, patrimônio industrial, ferrovias, guindastes ou máquinas pesadas, assuma os comandos. A mina e as pessoas são fictícias, e os toques do sino e as paradas no meio do poço são regras deste jogo. Não há cenas de acidentes nem de desastres.
+
+VOCÊ VAI GOSTAR SE
+- curte simuladores de trem ou de elevador
+- procura um jogo de precisão e reflexo para uma pausa curta
+- prefere jogos calmos e relaxantes
+- quer um jogo casual, fácil de aprender e difícil de dominar
+
+FÁCIL DE JOGAR
+- Um dedo, tela em pé, uma mão só
+- Alavanca à esquerda para canhotos
+- Som e música separados
+- Gráficos leves para celulares mais antigos
+- Offline: dá para dirigir sem internet (anúncios e compartilhamento precisam de conexão)
+- 20 idiomas
+- Não precisa criar conta
+
+PERGUNTAS
+É difícil? Nas três primeiras viagens, a tela avisa a hora de puxar. Se for passar do ponto, a trava de segurança para a gaiola.
+Tem anúncios? Sim. Os de tela cheia só aparecem no intervalo depois de seis viagens, nunca enquanto você lê o mostrador. Depois de uma parada ruim, você pode, se quiser, ver um anúncio e refazer a mesma viagem.
+
+Confie no que você não vê. Leia o ponteiro e baixe a alavanca com calma. Tem alguém esperando por você 264 m abaixo da terra.

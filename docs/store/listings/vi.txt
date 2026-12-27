@@ -1,0 +1,51 @@
+Thang máy mỏ than: Mô phỏng 3D
+Game mô phỏng thang máy mỏ: đọc kim, canh phanh, dừng lồng đúng ở độ sâu 264 m
+
+Dừng một chiếc thang máy mà bạn không nhìn thấy, chỉ nhờ kim đồng hồ. Thang máy mỏ than là game mô phỏng 3D chơi bằng một ngón tay, nơi bạn vận hành cỗ máy tời đưa người lên xuống giếng mỏ.
+
+Bạn là người điều khiển trong phòng máy. Chiếc lồng chở đầy người đang lao xuống đáy mỏ, sâu 264 m dưới lòng đất, nhưng từ chỗ ngồi bạn không hề thấy nó. Bạn chỉ có một đồng hồ đo độ sâu thật lớn, một chiếc cần gạt và tiếng chuông báo hiệu. Mỗi chuyến kéo dài khoảng 15 giây.
+
+CÁCH CHƠI
+1. Giữ cần gạt lên trên để lồng tăng tốc.
+2. Khi kim xanh vào dải cam, kéo cần xuống để phanh.
+3. Nếu lồng dừng sớm, nhích từng chút để đưa kim dài về đúng vạch đỏ.
+Cửa mở ra và bạn sẽ thấy độ lệch giữa lồng và mặt sàn, chính xác đến từng milimét. Người mới chơi có hình hướng dẫn và tín hiệu trên màn hình báo đúng lúc cần kéo.
+
+BÍ QUYẾT NẰM Ở CÚ PHANH
+Phanh có tác dụng hơi trễ. Kéo quá sớm, lồng dừng khi chưa tới nơi. Kéo quá muộn, lồng vượt qua mặt sàn. Vậy phải bắt đầu hãm cỗ máy nặng nề đang chạy hết tốc lực từ đâu? Nếu bạn thích game lái tàu và cảm giác đỗ khớp với sân ga, bạn sẽ thấy rất quen thuộc. Một vạch xanh trên đồng hồ ghi lại nơi bạn bắt đầu phanh ở chuyến trước, để chuyến sau luôn có điều cần cải thiện.
+
+MỖI CHUYẾN MỘT SỨC NẶNG KHÁC
+Số người đi cùng quyết định lồng khó dừng đến mức nào. Hai chiếc lồng treo trên cùng một cỗ máy: một chiếc xuống thì chiếc kia lên, và cả hai dừng cùng lúc. Lồng đi xuống nặng hơn thì nhanh thêm. Lồng đi lên nặng hơn thì chậm lại. Hãy nhìn số người, cảm nhận sức nặng rồi chọn thời điểm. Tốc độ, tải trọng và lực phanh đều được tính bằng mô phỏng vật lý.
+
+LÀM TỐT LÀ KHI KHÔNG AI NHẬN RA
+Dừng thật chuẩn, mọi người bước ra mà không hề nhận thấy gì. Lệch một chút, họ bước qua nhẹ nhàng. Lệch nhiều hơn, người ra trước sẽ đưa tay giúp những người còn lại. Tay nghề của bạn hiện ra trong dáng đi của mọi người, không phải ở điểm số.
+
+SÁU GƯƠNG MẶT QUEN
+Gen luôn đưa tay giúp mọi người. Hana vẫy tay chào. Goro ngáp dài. Tsune cúi đầu khi qua cửa. Masa đi rất nhanh. Shige nhìn kỹ từng bước chân. Sáu chuyến là hết một ngày làm việc, rồi tất cả cùng ngồi uống trà và nhận xét về cách lái của bạn.
+
+CHUYẾN HÔM NAY
+Mỗi ngày một lần, mọi người chơi đều nhận cùng số người và cùng độ sâu, và chỉ có một lượt duy nhất. Độ sâu thay đổi theo ngày, kết quả được lưu lại, nên đây là thử thách hằng ngày rất hợp để so tài với bạn bè. Lần dừng ưng ý có thể lưu thành hình ảnh để chia sẻ.
+
+DÀNH CHO NGƯỜI YÊU MÁY MÓC LỚN VÀ LỊCH SỬ CÔNG NGHIỆP
+Phòng máy xây gạch đỏ, tang cuốn khổng lồ, dây cáp to và đồng hồ bằng đồng thau: vẻ đẹp của máy móc khai thác mỏ thời xưa được tái hiện bằng 3D. Trò chơi lấy cảm hứng từ những giếng mỏ chở người ở mỏ than Miike, thuộc Omuta và Arao, Nhật Bản. Nếu bạn thích hầm mỏ, di sản công nghiệp, đường sắt, cần cẩu hay máy móc hạng nặng, mời bạn ngồi vào ghế điều khiển. Mỏ và các nhân vật trong game là hư cấu; tín hiệu chuông và các điểm dừng giữa chừng là quy ước riêng của trò chơi. Không có cảnh tai nạn hay thảm họa.
+
+TRÒ CHƠI HỢP VỚI BẠN NẾU
+- bạn thích game lái xe, lái tàu hoặc game thang máy
+- bạn muốn một game canh thời điểm đơn giản cho giờ nghỉ ngắn
+- bạn thích game thư giãn, nhẹ nhàng
+- bạn tìm game một tay dễ học nhưng khó thành thạo
+
+DỄ LÀM QUEN
+- Một ngón tay, màn hình dọc
+- Có thể đặt cần bên trái cho người thuận tay trái
+- Tắt riêng hiệu ứng âm thanh và nhạc
+- Chế độ đồ họa nhẹ cho máy cũ
+- Chơi offline, không cần mạng (quảng cáo và chia sẻ cần kết nối)
+- 20 ngôn ngữ
+- Không cần tài khoản
+
+HỎI ĐÁP
+Có khó không? Trong ba chuyến đầu, màn hình sẽ báo lúc cần kéo. Nếu sắp vượt quá, thiết bị an toàn sẽ dừng lồng.
+Có quảng cáo không? Có. Quảng cáo toàn màn hình chỉ hiện ở lúc nghỉ sau sáu chuyến, không bao giờ hiện khi bạn đang đọc kim. Khi dừng chưa tốt, bạn cũng có thể chọn xem quảng cáo để làm lại chính chuyến đó.
+
+Hãy tin vào điều bạn không nhìn thấy. Đọc kim, cảm nhận sức nặng và nhẹ nhàng kéo cần. Có người đang đợi ở độ sâu 264 m.

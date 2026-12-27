@@ -1,0 +1,51 @@
+Ascensore della miniera: gioco
+Miniera di carbone: leggi la lancetta, frena in tempo, ferma la gabbia a 264 m
+
+Porta le persone in fondo a una miniera di carbone e ferma l’ascensore all’altezza del pavimento, senza mai vederlo. «Ascensore della miniera» è un simulatore 3D che si gioca con un dito: sei ai comandi della macchina che muove le gabbie nel pozzo.
+
+Il tuo posto è in sala macchine. Una gabbia piena di gente scende fino a 264 m di profondità, ma tu non la vedi. Hai solo un grande quadrante, una leva pesante e una campana. Ogni corsa dura circa 15 secondi.
+
+COME SI GIOCA
+1. Tieni la leva in alto e la gabbia accelera.
+2. Quando la lancetta blu entra nella fascia arancione, tira in basso per frenare.
+3. Se ti fermi prima, spingi la leva poco alla volta per portare la lancetta lunga sul segno rosso.
+Poi la porta si apre e vedi il gradino tra la gabbia e il pavimento, misurato al millimetro. All’inizio, una guida illustrata e gli avvisi sullo schermo ti dicono quando tirare.
+
+TUTTO STA NELLA FRENATA
+Il freno agisce con un lieve ritardo. Se tiri troppo presto, ti fermi prima; se tiri troppo tardi, vai oltre. Da che punto inizieresti a frenare una macchina così pesante? Se ti piacciono i giochi di treni e le fermate precise in stazione, ti sentirai a casa. Un segno blu sul quadrante ricorda dove hai frenato l’ultima volta.
+
+OGNI CORSA HA IL SUO PESO
+Due gabbie sono appese alla stessa macchina: una scende mentre l’altra sale, e si fermano insieme. Se pesa di più quella che scende, acceleri; se pesa di più quella che sale, rallenti. Guarda quante persone ci sono a bordo e scegli il momento. Velocità, peso e frenata sono calcolati da una vera simulazione fisica.
+
+IL LAVORO FATTO BENE NON SI NOTA
+Se ti fermi bene, escono tutti senza accorgersi di nulla. Se sbagli di poco, scavalcano il gradino. Se sbagli di più, chi esce per primo dà una mano agli altri. La tua bravura si legge nel passo della gente, non nei punti.
+
+SEI VOLTI NOTI
+Gen dà una mano. Hana saluta. Goro sbadiglia e si stiracchia. Tsune abbassa la testa sotto la porta. Masa va di fretta. Shige guarda dove mette i piedi. Sei corse fanno una giornata; a fine turno si beve il tè e si parla della tua guida.
+
+LA CORSA DEL GIORNO
+Una volta al giorno, tutti i giocatori ricevono lo stesso carico e la stessa profondità, con un solo tentativo. La profondità cambia ogni giorno e i risultati restano salvati: una sfida quotidiana da confrontare con gli amici. Una bella fermata può diventare un’immagine da condividere.
+
+PER CHI AMA LE GRANDI MACCHINE
+Una sala di mattoni rossi, un enorme tamburo che gira, funi spesse e un quadrante di ottone: il fascino dei vecchi macchinari da miniera, in 3D. Il gioco si ispira ai pozzi che trasportavano le persone nella miniera di carbone di Miike, a Omuta e Arao, in Giappone. Se ti appassionano la storia mineraria, l’archeologia industriale, le ferrovie, le gru o i mezzi pesanti, mettiti ai comandi. La miniera e i personaggi sono immaginari; i colpi di campana e le fermate a metà pozzo sono regole di questo gioco. Non ci sono scene di incidenti o disastri.
+
+FA PER TE SE
+- ti piacciono i simulatori di treni o di ascensori
+- cerchi un gioco di precisione e riflessi per una breve pausa
+- preferisci i giochi tranquilli e rilassanti
+- vuoi un gioco casual, facile da imparare e difficile da padroneggiare
+
+COMODO DA GIOCARE
+- Un dito, schermo verticale, una mano sola
+- Leva a sinistra per i mancini
+- Audio e musica separati
+- Grafica leggera per i telefoni meno recenti
+- Offline: puoi guidare senza connessione (tranne per annunci e condivisione)
+- 20 lingue
+- Nessun account da creare
+
+DOMANDE
+È difficile? Nelle prime tre corse lo schermo ti dice quando tirare. Se stai per andare oltre, la sicurezza ferma la gabbia.
+Ci sono annunci? Sì. Quelli a schermo intero compaiono solo nella pausa dopo sei corse, mai durante la guida. Dopo una fermata imprecisa puoi scegliere di guardarne uno e rifare la corsa.
+
+Fidati di ciò che non vedi. Leggi la lancetta e abbassa piano la leva. Qualcuno ti aspetta 264 m più in basso.

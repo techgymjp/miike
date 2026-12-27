@@ -1,0 +1,51 @@
+Ascensor de la mina: simulador
+Juego de mina de carbón: lee la aguja, frena a tiempo y para la jaula a 264 m
+
+Baja a la gente al fondo de una mina de carbón y detén el ascensor a ras de suelo, sin verlo. «Ascensor de la mina» es un simulador 3D que se maneja con un dedo: tú llevas la máquina que mueve las jaulas por el pozo minero.
+
+Tu puesto está en la sala de máquinas. Una jaula llena de gente desciende hasta los 264 m de profundidad, pero desde tu asiento no se ve. Solo cuentas con un gran reloj de profundidad, una palanca pesada y la campana de señales. Cada viaje dura unos 15 segundos.
+
+CÓMO SE JUEGA
+1. Mantén la palanca hacia arriba y la jaula acelera.
+2. Cuando la aguja azul entre en la franja naranja, tira hacia abajo para frenar.
+3. Si te quedas corto, sube la palanca poco a poco hasta llevar la aguja larga a la marca roja.
+Entonces se abre la puerta y ves el escalón entre la jaula y el suelo, medido en milímetros. Al principio, una guía con dibujos y los avisos en pantalla te indican el momento exacto.
+
+TODO ESTÁ EN LA FRENADA
+El freno actúa con un poco de retraso. Si tiras pronto, te quedas corto; si tiras tarde, te pasas. ¿Dónde empezarías a frenar una máquina tan pesada? Si te gustan los juegos de trenes y clavar la parada en el andén, este es tu sitio. Una marca azul en el reloj recuerda dónde frenaste la última vez.
+
+CADA VIAJE PESA DISTINTO
+Dos jaulas cuelgan de la misma máquina: una baja mientras la otra sube, y las dos paran a la vez. Si pesa más la que baja, ganas velocidad; si pesa más la que sube, la pierdes. Fíjate en cuántas personas viajan y elige el momento. Una simulación física calcula la velocidad, la carga y el frenado.
+
+EL BUEN TRABAJO NO SE NOTA
+Si paras bien, todos salen sin notar nada. Si fallas por poco, pasan por encima del escalón. Si fallas por más, el primero en salir da la mano a los demás. Tu destreza se lee en la forma de andar de la gente, no en puntos.
+
+SEIS CARAS CONOCIDAS
+Gen da la mano. Hana saluda. Goro bosteza y se estira. Tsune agacha la cabeza al pasar por la puerta. Masa va con prisa. Shige mira dónde pisa. Seis viajes son un día de trabajo; al terminar el turno, todos toman té y comentan qué tal has conducido.
+
+VIAJE DEL DÍA
+Una vez al día, todos los jugadores reciben la misma carga y la misma profundidad, con un solo intento. La profundidad cambia a diario y tus resultados se guardan: un reto diario para compararte con tus amigos. Una buena parada también se puede compartir como imagen.
+
+PARA QUIEN DISFRUTA CON LAS GRANDES MÁQUINAS
+Una sala de ladrillo rojo, un enorme tambor que gira, cables gruesos y un reloj de latón: la belleza de la antigua maquinaria minera, en 3D. El juego se inspira en los pozos por los que bajaba la gente en la mina de carbón de Miike, en Omuta y Arao (Japón). Si te atraen la minería, el patrimonio industrial, los ferrocarriles, las grúas o la maquinaria pesada, ponte a los mandos. La mina y los personajes son ficticios, y los toques de campana y las paradas a mitad del pozo son reglas de este juego. No hay escenas de accidentes ni de desastres.
+
+TE GUSTARÁ SI
+- disfrutas con los simuladores de trenes o de ascensores
+- buscas un juego de precisión y reflejos para una pausa corta
+- prefieres los juegos tranquilos y relajantes
+- quieres algo casual, fácil de aprender y difícil de dominar
+
+CÓMODO DE JUGAR
+- Con un dedo y en vertical, con una sola mano
+- Palanca a la izquierda para zurdos
+- Sonido y música por separado
+- Gráficos ligeros para móviles antiguos
+- Sin conexión: puedes conducir sin internet (salvo para ver anuncios y compartir)
+- 20 idiomas
+- Sin crear una cuenta
+
+PREGUNTAS
+¿Es difícil? En los tres primeros viajes, la pantalla te dice cuándo tirar. Si vas a pasarte, el seguro detiene la jaula.
+¿Tiene anuncios? Sí. Los de pantalla completa solo salen en el descanso tras seis viajes, nunca mientras lees el reloj. Si una parada sale mal, puedes ver un anuncio, si quieres, y repetir ese viaje.
+
+Confía en lo que no ves. Lee la aguja y baja la palanca con calma. Alguien te espera a 264 m bajo tierra.
