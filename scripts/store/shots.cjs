@@ -12,7 +12,7 @@ const want = process.argv.slice(2), list = Object.entries(CODE).filter(([l]) => 
     const dir = path.join(OUT, code, 'screenshots'); fs.mkdirSync(dir, { recursive: true });
     const open = async (o, days) => {
       const p = await (await b.newContext({ ...o, locale: code })).newPage();
-      await p.addInitScript(d => { localStorage.setItem('makiage.taught', '3'); localStorage.setItem('makiage.intro', '1'); localStorage.setItem('makiage.lite', '0'); if (d) localStorage.setItem('makiage.days', d); }, days);
+      await p.addInitScript(d => { localStorage.setItem('makiage.taught', '3'); localStorage.setItem('makiage.intro2', '1'); localStorage.setItem('makiage.lite', '0'); if (d) localStorage.setItem('makiage.days', d); }, days);
       await p.goto(URL + lang); await p.waitForSelector('#start:not(:disabled)'); return p;
     };
     const p = await open({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
@@ -34,7 +34,7 @@ const want = process.argv.slice(2), list = Object.entries(CODE).filter(([l]) => 
     await p.waitForTimeout(250); await shot('3-brake'); await p.mouse.up();
     await finish(.062); await p.waitForTimeout(500); await p.evaluate(() => { __game.runs = 5; }); await p.click('#next'); await mode('tea'); await p.waitForTimeout(700); await shot('4-tea');
     await p.click('#home'); await p.click('#daily'); await mode('run'); await finish(.021); await p.waitForTimeout(900); await shot('5-daily');
-    await p.click('#soloHome'); await p.evaluate(() => { localStorage.removeItem('makiage.intro'); }); await p.click('#start'); await p.waitForSelector('#introGo:visible'); await p.waitForTimeout(300);
+    await p.click('#soloHome'); await p.evaluate(() => { localStorage.removeItem('makiage.intro2'); }); await p.click('#start'); await p.waitForSelector('#introGo:visible'); await p.waitForTimeout(300);
     await p.screenshot({ path: path.join(dir, '7-howto.jpg'), type: 'jpeg', quality: 90 });
     // フィーチャーグラフィック：機械室の画面に題名を重ねる
     const f = await open({ viewport: { width: 1024, height: 500 } }, 3);

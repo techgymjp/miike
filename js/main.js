@@ -3,6 +3,7 @@ import { TUNING as T } from './tuning.js';
 import { Sim, band, brakeBand } from './sim.js';
 import { audio } from './audio.js';
 import { buildRoom } from './room.js';
+import { drawDemo, playDemo } from './demo.js';
 import { buildLanding } from './landing.js';
 import { LANGS, dict, detect, URL_GAME } from './i18n.js';
 import { NAMES } from './day.js';
@@ -16,6 +17,7 @@ const $ = id => document.getElementById(id), body = document.body;
 const store = { get(k) { try { return localStorage.getItem('makiage.' + k); } catch { return null; } }, set(k, v) { try { localStorage.setItem('makiage.' + k, v); } catch {} } };
 const params = new URLSearchParams(location.search);
 
+document.querySelector('#intro .film').innerHTML = drawDemo();
 $('howHere').append(document.querySelector('#intro .how').cloneNode(true)); // 遊び方のはじめにも、同じ絵と手順を出す
 
 // ---- 言語 ----
@@ -36,7 +38,7 @@ const asked = [params.get('lang'), store.get('lang')].find(c => c && LANGS[c]);
 setLang(asked || detect(navigator.languages || [navigator.language]));
 $('lang').value = lang;
 nameTags(faces, names());
-$('lang').onchange = e => { setLang(e.target.value); nameTags(faces, names()); store.set('lang', lang); };
+$('lang').onchange = e => { setLang(e.target.value); nameTags(faces, names()); words(); store.set('lang', lang); };
 
 // ---- 描画。スマホは解像度を抑え、重ければさらに下げる ----
 const phone = matchMedia('(pointer:coarse)').matches;
@@ -49,6 +51,7 @@ const fullRatio = () => lite ? Math.min(devicePixelRatio || 1, 1) : Math.min(dev
 let ratio = fullRatio();
 // 坑口（上）と坑底（下）。2台は同時に止まるので、同時に見せる
 const room = buildRoom(), top = buildLanding(false), pit = buildLanding(true), tea = buildTea();
+const words = () => { document.querySelectorAll('.key [data-t=lBrake]').forEach(e => { e.textContent = t.lBrake.replace('\n', /^(ja|zh|th)/.test(lang) ? '' : ' '); }); room.words(t.lBrake, t.lStop, document.documentElement.dir === 'rtl'); }; words();
 top.stepSound = pit.stepSound = () => audio.play('step', .2 + Math.random() * .12, .9 + Math.random() * .25);
 renderer.autoClear = false;
 // 影：軽くする設定では付けない。動きがゆっくりなお茶の場面は、影を3コマに1回だけ作り直す
@@ -119,6 +122,7 @@ const KEY = { ArrowUp: 1, KeyW: 1, ArrowDown: -1, KeyS: -1 };
 addEventListener('keydown', e => {
   if (body.dataset.view !== 'play') return;
   if (KEY[e.code]) { key = KEY[e.code]; e.preventDefault(); }
+  if (e.code === 'Enter' && !e.repeat && mode === 'failed' && document.activeElement?.tagName !== 'BUTTON') retry();
   if (e.code === 'Enter' && !e.repeat && !solo && mode === 'result' && document.activeElement?.tagName !== 'BUTTON') next();
 });
 addEventListener('keyup', e => { if (KEY[e.code] === key) key = 0; });
@@ -257,12 +261,14 @@ function unsplit() { body.classList.remove('split'); $('pUp').style.cssText = $(
 
 function begin(w) {
   way = w; fixed = false; braking = called = false; sim.reset(way, ...load, solo ? solo.goal : T.depth); room.target(way > 0 ? sim.goal : 0, way, ...brakeBand(sim.goal)); room.chalk(brakeAt === null ? null : way > 0 ? sim.goal - brakeAt : brakeAt); body.classList.toggle('solo', !!solo);
-  unsplit(); $('result').hidden = true; $('cut').style.opacity = 0;
+  unsplit(); $('result').hidden = $('failed').hidden = true; $('cut').style.opacity = 0;
   for (const [id, n, on] of [['pDown', load[0], way > 0], ['pUp', load[1], way < 0]]) { $(id).querySelector('i').textContent = n; $(id).classList.toggle('on', on); }
   $('count').textContent = solo ? `${solo.goal} m` : `${runs + 1}/${RIDES}`;
   tip = !solo && !store.get('days') && plan[runs] === LOADS[runs] ? ['', t.tHeavy, t.tFast, t.tSlow][runs] || '' : '';
   say(solo ? stopAt() : tip || (learning() ? t.cGoal : '')); allowLever(false); audio.pit(false); slotH = 0; go('bell');
 }
+// 同じ人数でもう一度。失敗した運転は「直さず開いた」に数えない
+function retry() { if (mode !== 'failed' || adBusy || paused) return; if (solo) solo.fixes++; begin(way); fixed = true; }
 function next() { if (mode !== 'result' || adBusy || paused) return; closeRedo(); if (++runs >= RIDES) { endDay(); return; } newLoad(); begin(-way); }
 
 // ---- 今日の一往復 ----
@@ -323,7 +329,7 @@ function toTitle() {
   if (mode === 'tea') tea.leave();
   room.chalk(null); solo = null; body.classList.remove('quietly', 'solo'); $('solo').hidden = true; room.target(T.depth, 1); markDone(); $('shift').hidden = true; $('bow').hidden = true;
   audio.machine(0, 0, 0, false); audio.pit(false); allowLever(false);
-  unsplit(); $('result').hidden = true; $('cut').style.opacity = 0;
+  unsplit(); $('result').hidden = $('failed').hidden = true; $('cut').style.opacity = 0;
   body.dataset.view = 'title'; $('title').hidden = false; sim.reset(1); go('title');
 }
 function showResult() {
@@ -339,6 +345,7 @@ function showResult() {
 function update(dt) {
   clock += dt;
   if (ticking && (mode === 'run' || mode === 'quiet' || mode === 'safety')) elapsed += dt;
+  room.say((mode === 'bell' || mode === 'run') && !sim.fixing && !sim.safety && !braking, ['bell', 'run', 'quiet', 'safety', 'failed'].includes(mode));
   if (mode === 'title') { room.show(clock * 1.2); return; }
   if (mode === 'soloDone') return;
   if (mode === 'tea') { tea.update(clock); return; }
@@ -373,7 +380,7 @@ function update(dt) {
       if (sim.safety) { say(t.safety, true); go('safety'); } else { gap = sim.gap; grade = band(gap); go('quiet'); }
     }
   } else if (mode === 'safety') {
-    if (clock > 2.4) { if (solo) solo.fixes++; begin(way); fixed = true; } // 安全装置で止まった運転は「直さず開いた」に数えない
+    if (clock > 1.2) { say(); $('failed').hidden = false; go('failed'); } // 失敗。もう一度か、やめるかは本人が選ぶ
   } else if (mode === 'quiet') {
     if (clock > T.silence) {
       if (!grade) { fixed = true; if (solo) solo.fixes++; audio.bell(1); sim.beginFix(); say(learning() ? t.cCreep : `${sim.dir * way > 0 ? '↓' : '↑'} ${t.fix}`, !learning()); allowLever(true); go('run'); }
@@ -404,6 +411,7 @@ function update(dt) {
 let walk = 0;
 const inLanding = () => mode === 'door' || mode === 'walk' || mode === 'result';
 
+let demoFrom = 0, demoLast = 0; const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 let last = 0, slow = 0, frames = 0, spent = 0;
 let heard = '';
 function playMusic() {
@@ -415,7 +423,11 @@ function playMusic() {
 function frame(now) {
   requestAnimationFrame(frame);
   const menu = body.dataset.view !== 'play' || paused;
-  Ads.setBanner(menu || ['result', 'tea', 'soloDone'].includes(mode));
+  Ads.setBanner(menu || ['result', 'tea', 'soloDone', 'failed'].includes(mode));
+  if (body.dataset.view === 'help' && !document.hidden) { // 説明のアニメ。動きを減らす設定では、帯に入った所で止めておく
+    demoFrom ||= now;
+    if (now - demoLast > 30) { demoLast = now; const on = !$('intro').hidden ? '#intro .how' : !$('help').hidden ? '#howHere .how' : ''; if (on) playDemo(document.querySelector(on), still ? 4.4 : (now - demoFrom) / 1000); }
+  } else demoFrom = 0;
   if (body.dataset.view === 'help' || paused) { last = now; return; }
   const raw = (now - last) / 1000;
   if ((mode === 'title' || mode === 'soloDone' || lite) && raw < .028) return;      // タイトルでは描く回数を抑える
@@ -437,9 +449,9 @@ function frame(now) {
 // ---- 画面の部品 ----
 // 初めての人には、何をするゲームかを絵で見せてから始める
 function introduce(then) {
-  if (store.get('intro')) { then(); return; }
+  if (store.get('intro2')) { then(); return; }
   $('title').hidden = true; $('intro').hidden = false; body.dataset.view = 'help';
-  $('introGo').onclick = () => { store.set('intro', 1); $('intro').hidden = true; then(); };
+  $('introGo').onclick = () => { store.set('intro2', 1); $('intro').hidden = true; then(); };
 }
 function play() {
   $('title').hidden = true; body.dataset.view = 'play'; morning();
@@ -478,11 +490,12 @@ if (native) {
     else if (!$('help').hidden) $('back').click();
     else if (!$('redo').hidden) closeRedo();
     else if (paused) resume();
+    else if (mode === 'failed') goHome();
     else if (RIDING.includes(mode) || mode === 'bow' || (mode === 'result' && !solo)) pause();
     else plugin('App').exitApp();
   });
 }
-$('next').onclick = next;
+$('next').onclick = next; $('retry').onclick = retry; $('failHome').onclick = goHome;
 $('snd').checked = store.get('sound') !== '0'; audio.mute(!$('snd').checked);
 $('snd').onchange = e => { audio.mute(!e.target.checked); store.set('sound', e.target.checked ? 1 : 0); };
 $('mus').checked = store.get('music') !== '0'; audio.musicSwitch($('mus').checked);

@@ -130,13 +130,37 @@ export function buildRoom() {
   // 青い印：前の運転で、ブレーキをかけ始めた所
   const chalk = new THREE.Group(), tick = new THREE.Shape(); tick.moveTo(0, 300 * U); tick.lineTo(-17 * U, 338 * U); tick.lineTo(17 * U, 338 * U);
   chalk.add(new THREE.Mesh(new THREE.ShapeGeometry(tick), new THREE.MeshBasicMaterial({ color: '#1f6fb5', fog: false }))); chalk.position.set(0, LOW, .017); chalk.visible = false; dial.add(chalk);
+  // メーターの上の言葉：「ここからブレーキ」「ここで止まる」。針より下に描き、針は決して隠さない
+  const label = (w, h, back) => {
+    const cv = document.createElement('canvas'); cv.width = w * 2; cv.height = h * 2; const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w * U, h * U), new THREE.MeshBasicMaterial({ map, transparent: true, depthTest: false, fog: false })); m.renderOrder = 1; m.visible = false; dial.add(m);
+    m.write = (text, rtl) => {
+      const g = cv.getContext('2d'), lines = text.split('\n'); let px = 128; const font = () => { g.font = `800 ${px}px system-ui,"Hiragino Sans","Noto Sans JP",sans-serif`; }; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.direction = rtl ? 'rtl' : 'ltr';
+      font(); while (px > 40 && (Math.max(...lines.map(l => g.measureText(l).width)) > cv.width - 52 || px * 1.2 * lines.length > cv.height - 20)) { px -= 2; font(); }
+      const W = Math.max(...lines.map(l => g.measureText(l).width)) + 48, H = Math.min(cv.height, px * 1.2 * lines.length + 26); m.half = [W / 4 * U, H / 4 * U];
+      g.fillStyle = back; g.beginPath(); g.roundRect((cv.width - W) / 2, (cv.height - H) / 2, W, H, 26); g.fill();
+      g.fillStyle = back === '#b3261e' ? '#fff' : '#241811'; g.textAlign = 'center'; g.textBaseline = 'middle'; lines.forEach((l, i) => g.fillText(l, cv.width / 2, cv.height / 2 + (i - (lines.length - 1) / 2) * px * 1.2 + px * .05)); map.needsUpdate = true;
+    };
+    return m;
+  };
+  const lBrake = label(320, 190, '#f5a040'), lStop = label(560, 110, '#b3261e');
+  let goalAt = T.depth, bandAt = 0;
+  function place() {
+    if (!lBrake.half) return;
+    // ブレーキ：帯のすぐ外側（ブレーキをかけたら消える）。止まる所：赤い印のすぐ外側（画面からはみ出さない位置まで寄せる）
+    const [w, h] = lBrake.half, sx = Math.sin(bandAt), sy = Math.cos(bandAt), k = 306 * U + Math.min(w / Math.max(.01, Math.abs(sx)), h / Math.max(.01, Math.abs(sy))); lBrake.position.set(Math.max(w - 1, Math.min(1 - w, sx * k)), LOW + sy * k, .018);
+    const a = goalAt / T.dialTurn * TAU, x = Math.sin(a), y = Math.cos(a), [W, H] = lStop.half, lim = .93 - W;
+    // 下寄りの時は、右下（左きき設定では左下）のレバーに重ならないよう、メーターの真下に置く
+    if (y < -.3) lStop.position.set(Math.sign(x) * Math.min(Math.abs(x), Math.max(0, .3 - W)), -(.9 + H), .018);
+    else lStop.position.set(Math.max(-lim, Math.min(lim, x * (.84 + W))), y * (.84 + H), .018);
+  }
   const hand = (len, tail, w, col, z) => {
     const s = new THREE.Shape(); s.moveTo(-w, -tail); s.lineTo(w, -tail); s.lineTo(w * .8, len * .6); s.lineTo(0, len); s.lineTo(-w * .8, len * .6);
-    const m = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: col, fog: false })); m.position.z = z; return m;
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: col, fog: false, transparent: true, depthTest: false })); m.position.z = z; m.renderOrder = z * 100; return m;
   };
   const small = hand(300 * U, .07, .026, '#1f6fb5', .03); small.position.y = LOW; dial.add(small);
   const long = hand(.765, .16, .02, '#16120e', .05); dial.add(long);
-  const cap = new THREE.Mesh(new THREE.CircleGeometry(.045, 20), new THREE.MeshBasicMaterial({ color: '#c9973f', fog: false })); cap.position.z = .06; dial.add(cap);
+  const cap = new THREE.Mesh(new THREE.CircleGeometry(.045, 20), new THREE.MeshBasicMaterial({ color: '#c9973f', fog: false, transparent: true, depthTest: false })); cap.position.z = .06; cap.renderOrder = 6; dial.add(cap);
 
   const camera = new THREE.PerspectiveCamera(50, 1, .1, 60);
   camera.position.set(0, 2.75, 6.5);
@@ -149,7 +173,11 @@ export function buildRoom() {
     target(d, way, far = 60, near = 39) { mark.rotation.z = -d / T.dialTurn * TAU; end.rotation.z = -SMALL(d);
       const a = SMALL(d - way * far), b = SMALL(d - way * near), from = Math.min(a, b), to = Math.max(a, b);
       band.geometry.dispose(); band.geometry = new THREE.RingGeometry(250 * U, 298 * U, 24, 1, Math.PI / 2 - to, to - from);
+      goalAt = d; bandAt = (a + b) / 2; place();
     },
+    words(brake, stop, rtl) { lBrake.write(brake, rtl); lStop.write(stop, rtl); place(); },
+    // 言葉を出すかどうか
+    say(brake, stop) { lBrake.visible = brake; lStop.visible = stop; },
     chalk(d) { chalk.visible = d !== null; if (d !== null) chalk.rotation.z = -SMALL(d); },
     // 朝の一礼。b: 頭の下がり具合 0〜1、go: 運転台へ向き直る 0〜1
     bow(b, go) {
