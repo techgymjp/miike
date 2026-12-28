@@ -34,7 +34,7 @@ const want = process.argv.slice(2), list = Object.entries(CODE).filter(([l]) => 
     await p.waitForTimeout(250); await shot('3-brake'); await p.mouse.up();
     await finish(.062); await p.waitForTimeout(500); await p.evaluate(() => { __game.runs = 5; }); await p.click('#next'); await mode('tea'); await p.waitForTimeout(700); await shot('4-tea');
     await p.click('#home'); await p.click('#daily'); await mode('run'); await finish(.021); await p.waitForTimeout(900); await shot('5-daily');
-    await p.click('#soloHome'); await p.evaluate(() => { localStorage.removeItem('makiage.intro2'); }); await p.click('#start'); await p.waitForSelector('#introGo:visible'); await p.waitForTimeout(300);
+    await p.click('#soloHome'); await p.evaluate(() => { localStorage.removeItem('makiage.intro2'); }); await p.click('#start'); await p.waitForSelector('#introGo:visible'); await p.waitForTimeout(4900);
     await p.screenshot({ path: path.join(dir, '7-howto.jpg'), type: 'jpeg', quality: 90 });
     // フィーチャーグラフィック：機械室の画面に題名を重ねる
     const f = await open({ viewport: { width: 1024, height: 500 } }, 3);
